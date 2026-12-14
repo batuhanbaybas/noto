@@ -7,6 +7,7 @@
 mod autostart;
 mod lifecycle;
 mod menu;
+mod menu_sync;
 mod visibility;
 
 use tauri::tray::TrayIconBuilder;

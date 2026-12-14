@@ -1,0 +1,18 @@
+//! The floating action button: a small, draggable, always-on-top "+" that fans
+//! out the app's main actions. It makes creating a note one click away on any
+//! screen, without relying on global shortcuts that other apps may use.
+
+mod action;
+pub mod commands;
+mod error;
+mod layout;
+mod placement;
+mod repository;
+mod saver;
+mod store;
+#[cfg(test)]
+mod tests;
+mod window;
+
+pub use store::is_enabled;
+pub use window::{init, on_window_event, save_position_now, set_enabled};

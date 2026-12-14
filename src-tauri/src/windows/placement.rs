@@ -6,7 +6,7 @@ use tauri::{Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 use crate::geometry::{self, Rect, WindowGeometry};
 
-fn work_area(monitor: &Monitor) -> Rect {
+pub fn work_area(monitor: &Monitor) -> Rect {
     let area = monitor.work_area();
     Rect {
         x: area.position.x,

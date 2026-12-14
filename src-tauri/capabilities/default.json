@@ -6,7 +6,8 @@
     "note-*",
     "notes",
     "trash",
-    "shortcuts"
+    "shortcuts",
+    "fab"
   ],
   "permissions": [
     "core:default",

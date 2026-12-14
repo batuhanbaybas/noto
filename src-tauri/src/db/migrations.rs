@@ -115,6 +115,18 @@ pub(super) const MIGRATIONS: &[&str] = &[
         accelerator TEXT
     ) STRICT;
     "#,
+    // v6: the floating button, device-specific. A single row; a missing row
+    // means "enabled, at its default corner". The position is a ratio of the
+    // monitor's work area, like note windows.
+    r#"
+    CREATE TABLE fab_state (
+        id           INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+        enabled      INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+        monitor_name TEXT,
+        x            REAL CHECK (x BETWEEN 0 AND 1),
+        y            REAL CHECK (y BETWEEN 0 AND 1)
+    ) STRICT;
+    "#,
 ];
 
 /// Schema version this build of the app expects.

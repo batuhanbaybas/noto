@@ -1,4 +1,5 @@
 mod db;
+mod fab;
 mod geometry;
 mod notes;
 mod shortcuts;
@@ -34,7 +35,10 @@ pub fn run() {
 
     let mut app = builder
         .plugin(tauri_plugin_opener::init())
-        .on_window_event(windows::note::on_window_event)
+        .on_window_event(|window, event| {
+            windows::note::on_window_event(window, event);
+            fab::on_window_event(window, event);
+        })
         .invoke_handler(tauri::generate_handler![
             notes::commands::create_note,
             notes::commands::get_note,
@@ -54,7 +58,9 @@ pub fn run() {
             shortcuts::commands::set_shortcut,
             shortcuts::commands::reset_shortcut,
             shortcuts::commands::suspend_shortcuts,
-            shortcuts::commands::resume_shortcuts
+            shortcuts::commands::resume_shortcuts,
+            fab::commands::fab_set_expanded,
+            fab::commands::fab_run_action
         ])
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
@@ -67,6 +73,7 @@ pub fn run() {
             }
             tray::setup(app)?;
             shortcuts::init(app.handle());
+            fab::init(app.handle());
             notes::start_geometry_saver(app.handle());
             if let Err(err) = notes::restore_notes(app.handle()) {
                 eprintln!("failed to restore notes: {err}");
