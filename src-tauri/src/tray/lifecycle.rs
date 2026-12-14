@@ -15,11 +15,12 @@ pub fn configure_app(app: &mut App) {
 
 /// Prevents the implicit "last window closed" exit. A programmatic exit
 /// (`code` is `Some`), such as the tray "Quit" item, is still allowed.
-pub fn handle_run_event(_app: &AppHandle, event: RunEvent) {
-    if let RunEvent::ExitRequested {
-        code: None, api, ..
-    } = event
-    {
-        api.prevent_exit();
+pub fn handle_run_event(app: &AppHandle, event: RunEvent) {
+    if let RunEvent::ExitRequested { code, api, .. } = event {
+        match code {
+            None => api.prevent_exit(),
+            // Quitting: write the last window positions before they are lost.
+            Some(_) => crate::notes::save_open_windows_now(app),
+        }
     }
 }

@@ -13,7 +13,7 @@ use tauri::tray::TrayIconBuilder;
 use tauri::{App, Listener, Manager};
 
 pub use lifecycle::{configure_app, handle_run_event};
-pub use visibility::show_all;
+pub use visibility::{show_all, toggle_all as toggle_all_notes};
 
 /// Builds the tray icon with its menu and registers the login-item behavior.
 pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {

@@ -9,6 +9,7 @@ use super::visibility;
 const ID_NEW_NOTE: &str = "new_note";
 const ID_TOGGLE_NOTES: &str = "toggle_notes";
 const ID_ALWAYS_ON_TOP: &str = "always_on_top";
+const ID_SHORTCUTS: &str = "shortcuts";
 const ID_TRASH: &str = "trash";
 const ID_AUTOSTART: &str = "autostart";
 const ID_QUIT: &str = "quit";
@@ -50,6 +51,8 @@ impl TrayMenu {
             false,
             None::<&str>,
         )?;
+        let shortcuts =
+            MenuItem::with_id(app, ID_SHORTCUTS, "Keyboard Shortcuts…", true, None::<&str>)?;
         let quit = MenuItem::with_id(app, ID_QUIT, "Quit noto", true, None::<&str>)?;
         let trash = MenuItem::with_id(app, ID_TRASH, "Recently Deleted…", true, None::<&str>)?;
         let separator = PredefinedMenuItem::separator(app)?;
@@ -60,6 +63,7 @@ impl TrayMenu {
                 &toggle,
                 &always_on_top,
                 &trash,
+                &shortcuts,
                 &autostart,
                 &separator,
                 &quit,
@@ -81,6 +85,11 @@ pub fn handle_event(app: &AppHandle, id: &str, autostart: &CheckMenuItem<Wry>) {
                 eprintln!("failed to create note: {err}");
             }
         }
+        ID_SHORTCUTS => {
+            if let Err(err) = crate::windows::shortcuts::open(app) {
+                eprintln!("failed to open Keyboard Shortcuts: {err}");
+            }
+        }
         ID_TRASH => {
             if let Err(err) = crate::windows::trash::open(app) {
                 eprintln!("failed to open Recently Deleted: {err}");
@@ -89,10 +98,7 @@ pub fn handle_event(app: &AppHandle, id: &str, autostart: &CheckMenuItem<Wry>) {
         ID_TOGGLE_NOTES => visibility::toggle_all(app),
         // The native check mark flips on click, so decide from the real window
         // state; the resulting event re-syncs the mark.
-        ID_ALWAYS_ON_TOP => {
-            let pin = !crate::windows::note::all_always_on_top(app, None);
-            crate::notes::set_all_always_on_top(app, pin);
-        }
+        ID_ALWAYS_ON_TOP => crate::notes::toggle_all_always_on_top(app),
         ID_AUTOSTART => apply_autostart(app, autostart),
         ID_QUIT => app.exit(0),
         _ => {}

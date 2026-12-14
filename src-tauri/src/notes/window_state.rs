@@ -7,6 +7,7 @@ use super::model::is_valid_id;
 use super::service::{lock_error, now_ms};
 use super::window_state_repository as repo;
 use crate::db::Database;
+use crate::geometry::WindowGeometry;
 use crate::windows::note::{self, NOTES_CHANGED};
 
 fn check_id(id: &str) -> Result<(), NoteError> {
@@ -53,4 +54,33 @@ pub fn set_all_always_on_top(app: &AppHandle, value: bool) {
             eprintln!("failed to update always on top for {id}: {err}");
         }
     }
+}
+
+pub fn save_geometry(
+    app: &AppHandle,
+    id: &str,
+    geometry: &WindowGeometry,
+) -> Result<(), NoteError> {
+    check_id(id)?;
+    let db = app.state::<Database>();
+    let conn = db.connection().lock().map_err(|_| lock_error())?;
+    Ok(repo::save_geometry(&conn, id, geometry, now_ms())?)
+}
+
+/// Opens a note's window with the position, size, and pin state saved for it.
+pub fn open_saved(app: &AppHandle, id: &str) -> Result<(), NoteError> {
+    check_id(id)?;
+    let (pinned, geometry) = {
+        let db = app.state::<Database>();
+        let conn = db.connection().lock().map_err(|_| lock_error())?;
+        (repo::always_on_top(&conn, id)?, repo::geometry(&conn, id)?)
+    };
+    note::open(app, id, pinned, geometry.as_ref())?;
+    Ok(())
+}
+
+/// Pins every open note if any is not pinned, otherwise unpins them all.
+pub fn toggle_all_always_on_top(app: &AppHandle) {
+    let pin = !note::all_always_on_top(app, None);
+    set_all_always_on_top(app, pin);
 }

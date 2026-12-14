@@ -9,9 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ShortcutsRouteImport } from './routes/shortcuts'
 import { Route as TrashRouteImport } from './routes/trash'
 import { Route as NotesNoteIdRouteImport } from './routes/notes.$noteId'
 
+const ShortcutsRoute = ShortcutsRouteImport.update({
+  id: '/shortcuts',
+  path: '/shortcuts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrashRoute = TrashRouteImport.update({
   id: '/trash',
   path: '/trash',
@@ -24,33 +30,44 @@ const NotesNoteIdRoute = NotesNoteIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
 }
 export interface FileRoutesByTo {
+  '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/trash' | '/notes/$noteId'
+  fullPaths: '/shortcuts' | '/trash' | '/notes/$noteId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/trash' | '/notes/$noteId'
-  id: '__root__' | '/trash' | '/notes/$noteId'
+  to: '/shortcuts' | '/trash' | '/notes/$noteId'
+  id: '__root__' | '/shortcuts' | '/trash' | '/notes/$noteId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  ShortcutsRoute: typeof ShortcutsRoute
   TrashRoute: typeof TrashRoute
   NotesNoteIdRoute: typeof NotesNoteIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/shortcuts': {
+      id: '/shortcuts'
+      path: '/shortcuts'
+      fullPath: '/shortcuts'
+      preLoaderRoute: typeof ShortcutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trash': {
       id: '/trash'
       path: '/trash'
@@ -69,6 +86,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  ShortcutsRoute: ShortcutsRoute,
   TrashRoute: TrashRoute,
   NotesNoteIdRoute: NotesNoteIdRoute,
 }

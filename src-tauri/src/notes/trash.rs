@@ -6,7 +6,7 @@ use super::error::NoteError;
 use super::model::{DeletedNote, is_valid_id};
 use super::service::{lock_error, now_ms};
 use super::trash_repository as repo;
-use super::window_state_repository;
+use super::window_state;
 use crate::db::Database;
 use crate::windows;
 
@@ -55,12 +55,7 @@ pub fn restore_and_open(app: &AppHandle, id: &str) -> Result<(), NoteError> {
         return Err(NoteError::NotFound(id.to_owned()));
     }
     let _ = app.emit(TRASH_CHANGED, ());
-    let pinned = {
-        let db = app.state::<Database>();
-        let conn = db.connection().lock().map_err(|_| lock_error())?;
-        window_state_repository::always_on_top(&conn, id)?
-    };
-    windows::note::open(app, id, pinned)?;
+    window_state::open_saved(app, id)?;
     Ok(())
 }
 

@@ -106,6 +106,15 @@ pub(super) const MIGRATIONS: &[&str] = &[
 
     DROP TABLE note_windows_v1;
     "#,
+    // v5: keyboard shortcut overrides, device-specific. A missing row means the
+    // action uses its built-in default; a row with a NULL accelerator means the
+    // user turned the shortcut off.
+    r#"
+    CREATE TABLE shortcuts (
+        action      TEXT PRIMARY KEY NOT NULL,
+        accelerator TEXT
+    ) STRICT;
+    "#,
 ];
 
 /// Schema version this build of the app expects.

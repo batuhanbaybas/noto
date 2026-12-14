@@ -1,5 +1,7 @@
 //! Creates and focuses note windows. One window per note, enforced by label.
 
+use super::placement;
+use crate::geometry::WindowGeometry;
 use tauri::{
     AppHandle, Emitter, LogicalPosition, Manager, WebviewUrl, WebviewWindowBuilder, Window,
     WindowEvent,
@@ -23,7 +25,12 @@ pub fn is_note_window(label: &str) -> bool {
 
 /// Opens the window for `note_id`, or focuses it if it already exists.
 /// Window labels are unique, so a duplicate can never be created.
-pub fn open(app: &AppHandle, note_id: &str, always_on_top: bool) -> tauri::Result<()> {
+pub fn open(
+    app: &AppHandle,
+    note_id: &str,
+    always_on_top: bool,
+    saved: Option<&WindowGeometry>,
+) -> tauri::Result<()> {
     let label = format!("{LABEL_PREFIX}{note_id}");
 
     if let Some(window) = app.get_webview_window(&label) {
@@ -56,15 +63,23 @@ pub fn open(app: &AppHandle, note_id: &str, always_on_top: bool) -> tauri::Resul
     // desktop behind them instead of the webview's white background.
     // macOS needs `macOSPrivateApi` (tauri.conf.json) + the `macos-private-api` feature.
     .transparent(true)
+    // Shown after it is placed, so it never flashes at the wrong position.
+    .visible(false)
     // Windows: keep the app tray-only. No effect on macOS (Accessory app).
     .skip_taskbar(true)
     .build()?;
-    if offset > 0.0 {
-        // `outer_position` is physical; convert so the step is DPI independent.
-        let origin: LogicalPosition<f64> =
-            window.outer_position()?.to_logical(window.scale_factor()?);
-        window.set_position(LogicalPosition::new(origin.x + offset, origin.y + offset))?;
+    match saved {
+        // Restore where the user left it, kept inside the monitor.
+        Some(geometry) => placement::apply(&window, geometry, MIN_SIZE)?,
+        None if offset > 0.0 => {
+            // `outer_position` is physical; convert so the step is DPI independent.
+            let origin: LogicalPosition<f64> =
+                window.outer_position()?.to_logical(window.scale_factor()?);
+            window.set_position(LogicalPosition::new(origin.x + offset, origin.y + offset))?;
+        }
+        None => {}
     }
+    window.show()?;
     let _ = app.emit(NOTES_CHANGED, "");
     window.set_focus()
 }
@@ -77,10 +92,26 @@ pub fn close(app: &AppHandle, note_id: &str) {
     }
 }
 
-/// Tells listeners (the tray) that a note window is gone.
+/// Reacts to window events: tells the tray when a note window is gone, and
+/// queues position/size changes to be saved.
 pub fn on_window_event(window: &Window, event: &WindowEvent) {
-    if matches!(event, WindowEvent::Destroyed) && is_note_window(window.label()) {
-        let _ = window.emit(NOTES_CHANGED, window.label());
+    let Some(note_id) = window.label().strip_prefix(LABEL_PREFIX) else {
+        return;
+    };
+    match event {
+        WindowEvent::Destroyed => {
+            let _ = window.emit(NOTES_CHANGED, window.label());
+        }
+        WindowEvent::Moved(_) | WindowEvent::Resized(_) => {
+            let app = window.app_handle();
+            let geometry = app
+                .get_webview_window(window.label())
+                .and_then(|w| placement::capture(&w));
+            if let Some(geometry) = geometry {
+                crate::notes::record_window_geometry(app, note_id, geometry);
+            }
+        }
+        _ => {}
     }
 }
 

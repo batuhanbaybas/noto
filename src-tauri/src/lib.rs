@@ -1,5 +1,7 @@
 mod db;
+mod geometry;
 mod notes;
+mod shortcuts;
 mod tray;
 mod windows;
 
@@ -23,6 +25,13 @@ pub fn run() {
         None,
     ));
 
+    #[cfg(desktop)]
+    let builder = builder.plugin(
+        tauri_plugin_global_shortcut::Builder::new()
+            .with_handler(shortcuts::handle)
+            .build(),
+    );
+
     let mut app = builder
         .plugin(tauri_plugin_opener::init())
         .on_window_event(windows::note::on_window_event)
@@ -37,7 +46,12 @@ pub fn run() {
             notes::commands::purge_note,
             notes::commands::empty_trash,
             notes::commands::get_note_always_on_top,
-            notes::commands::set_note_always_on_top
+            notes::commands::set_note_always_on_top,
+            shortcuts::commands::list_shortcuts,
+            shortcuts::commands::set_shortcut,
+            shortcuts::commands::reset_shortcut,
+            shortcuts::commands::suspend_shortcuts,
+            shortcuts::commands::resume_shortcuts
         ])
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
@@ -49,6 +63,11 @@ pub fn run() {
                 eprintln!("failed to purge old deleted notes: {err}");
             }
             tray::setup(app)?;
+            shortcuts::init(app.handle());
+            notes::start_geometry_saver(app.handle());
+            if let Err(err) = notes::restore_notes(app.handle()) {
+                eprintln!("failed to restore notes: {err}");
+            }
             Ok(())
         })
         .build(tauri::generate_context!())

@@ -2,8 +2,10 @@
 
 pub mod commands;
 mod error;
+mod geometry_saver;
 mod model;
 mod repository;
+mod restore;
 mod service;
 mod trash;
 mod trash_repository;
@@ -17,6 +19,10 @@ mod trash_tests;
 #[cfg(test)]
 mod window_state_tests;
 
+pub use geometry_saver::{
+    record as record_window_geometry, save_open_windows_now, start as start_geometry_saver,
+};
+pub use restore::restore_notes;
 pub use service::create_and_open;
 pub use trash::purge_expired;
-pub use window_state::set_all_always_on_top;
+pub use window_state::toggle_all_always_on_top;

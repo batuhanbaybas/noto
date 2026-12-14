@@ -15,7 +15,9 @@ Every note is its own floating desktop window. noto lives in the menu bar / syst
 - **Colors with readable text.** 11 note colors, including dark ones; the text color switches automatically for contrast. The choice is saved with the note.
 - **Automatic saving.** Every change is saved to SQLite in the background while you type, and flushed when you leave the note. The editor never waits on the database.
 - **Recently Deleted.** Deleting a note moves it to a searchable trash window where you can restore it or delete it forever. Items are removed permanently after 30 days. Empty notes are deleted immediately.
+- **Remembers where you left them.** Position and size are saved per note and restored when the app starts; all your notes reopen. Positions are stored as percentages of the monitor's usable area, so they survive resolution, scaling, and monitor changes, and a note is always kept on screen.
 - **Always on top.** Pin any note above other windows with the pin button, or pin/unpin all open notes from the tray. The setting is saved per note on this device.
+- **Global keyboard shortcuts.** Create a note, show/hide all notes, or toggle always-on-top from any app (defaults: `Cmd/Ctrl+Alt+N`, `S`, `T`). Change or turn off each one in the Keyboard Shortcuts window; combinations already taken by the system or another app are refused with an explanation. Saved per device.
 - **Launch at login.** Enabled once on the first run of an installed build; toggle it any time from the tray menu.
 - **Single instance.** Starting noto again brings the running instance forward instead of opening a second one.
 
@@ -27,6 +29,7 @@ Every note is its own floating desktop window. noto lives in the menu bar / syst
 | Show / Hide Notes | Hides or shows all note windows at once (only while notes exist) |
 | Always on Top | Keeps all open notes above other windows, or releases them (only while notes exist) |
 | Recently Deleted… | Opens the trash: search, restore, delete forever |
+| Keyboard Shortcuts… | Opens the shortcuts window: view, change, turn off, or reset |
 | Launch at Login | Toggles starting noto when you log in |
 | Quit noto | Quits the app |
 
@@ -110,9 +113,6 @@ The full rules are in [`CLAUDE.md`](CLAUDE.md), [`ARCHITECTURE.md`](ARCHITECTURE
 
 Not built yet:
 
-- [ ] Remember each note window's position and size (including multi-monitor and display scaling)
-- [ ] Reopen your notes when the app starts
-- [ ] Global keyboard shortcuts
 - [ ] A way to reopen a single hidden note
 - [ ] Tray icon designed for the menu bar (monochrome template icon)
 - [ ] Free-form note colors

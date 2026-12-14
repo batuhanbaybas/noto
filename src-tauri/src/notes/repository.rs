@@ -68,3 +68,10 @@ pub fn update_color(
     )?;
     Ok(changed == 1)
 }
+
+/// Ids of all notes that are not deleted, oldest first.
+pub fn list_live_ids(conn: &Connection) -> rusqlite::Result<Vec<String>> {
+    let mut stmt =
+        conn.prepare("SELECT id FROM notes WHERE deleted_at IS NULL ORDER BY created_at, id")?;
+    stmt.query_map([], |row| row.get(0))?.collect()
+}
