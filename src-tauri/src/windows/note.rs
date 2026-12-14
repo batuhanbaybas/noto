@@ -1,6 +1,13 @@
 //! Creates and focuses note windows. One window per note, enforced by label.
 
-use tauri::{AppHandle, LogicalPosition, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, Emitter, LogicalPosition, Manager, WebviewUrl, WebviewWindowBuilder, Window,
+    WindowEvent,
+};
+
+/// Emitted when a note window is created or destroyed. The payload is the
+/// label of the window being destroyed, or an empty string.
+pub const NOTES_CHANGED: &str = "windows:notes-changed";
 
 const LABEL_PREFIX: &str = "note-";
 const DEFAULT_SIZE: (f64, f64) = (440.0, 440.0);
@@ -57,6 +64,7 @@ pub fn open(app: &AppHandle, note_id: &str) -> tauri::Result<()> {
             window.outer_position()?.to_logical(window.scale_factor()?);
         window.set_position(LogicalPosition::new(origin.x + offset, origin.y + offset))?;
     }
+    let _ = app.emit(NOTES_CHANGED, "");
     window.set_focus()
 }
 
@@ -65,5 +73,12 @@ pub fn open(app: &AppHandle, note_id: &str) -> tauri::Result<()> {
 pub fn close(app: &AppHandle, note_id: &str) {
     if let Some(window) = app.get_webview_window(&format!("{LABEL_PREFIX}{note_id}")) {
         let _ = window.destroy();
+    }
+}
+
+/// Tells listeners (the tray) that a note window is gone.
+pub fn on_window_event(window: &Window, event: &WindowEvent) {
+    if matches!(event, WindowEvent::Destroyed) && is_note_window(window.label()) {
+        let _ = window.emit(NOTES_CHANGED, window.label());
     }
 }

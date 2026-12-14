@@ -16,6 +16,8 @@ const ID_QUIT: &str = "quit";
 pub struct TrayMenu {
     pub menu: Menu<Wry>,
     pub autostart: CheckMenuItem<Wry>,
+    /// Only present in the menu while at least one note window exists.
+    pub toggle_notes: MenuItem<Wry>,
 }
 
 impl TrayMenu {
@@ -44,7 +46,11 @@ impl TrayMenu {
             app,
             &[&new_note, &toggle, &trash, &autostart, &separator, &quit],
         )?;
-        Ok(Self { menu, autostart })
+        Ok(Self {
+            menu,
+            autostart,
+            toggle_notes: toggle,
+        })
     }
 }
 
@@ -80,5 +86,25 @@ fn apply_autostart(app: &AppHandle, item: &CheckMenuItem<Wry>) {
     if let Err(err) = result {
         eprintln!("failed to update launch at login: {err}");
         let _ = item.set_checked(!want);
+    }
+}
+
+/// Position of "Show / Hide Notes": right after "New Note".
+const TOGGLE_POSITION: usize = 1;
+
+impl TrayMenu {
+    /// Shows "Show / Hide Notes" only while note windows exist (hidden ones
+    /// count). `excluding` is a window that is being destroyed right now.
+    pub fn sync_toggle_notes(&self, app: &AppHandle, excluding: Option<&str>) {
+        let wanted = visibility::note_window_count(app, excluding) > 0;
+        let present = self.menu.get(ID_TOGGLE_NOTES).is_some();
+        let result = match (wanted, present) {
+            (true, false) => self.menu.insert(&self.toggle_notes, TOGGLE_POSITION),
+            (false, true) => self.menu.remove(&self.toggle_notes),
+            _ => Ok(()),
+        };
+        if let Err(err) = result {
+            eprintln!("failed to update the tray menu: {err}");
+        }
     }
 }

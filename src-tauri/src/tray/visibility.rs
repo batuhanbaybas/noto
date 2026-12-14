@@ -35,3 +35,11 @@ pub fn show_all(app: &AppHandle) {
         let _ = window.set_focus();
     }
 }
+
+/// Number of note windows (visible or hidden), not counting `excluding`.
+pub fn note_window_count(app: &AppHandle, excluding: Option<&str>) -> usize {
+    note_windows(app)
+        .iter()
+        .filter(|w| Some(w.label()) != excluding)
+        .count()
+}

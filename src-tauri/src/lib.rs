@@ -25,6 +25,7 @@ pub fn run() {
 
     let mut app = builder
         .plugin(tauri_plugin_opener::init())
+        .on_window_event(windows::note::on_window_event)
         .invoke_handler(tauri::generate_handler![
             notes::commands::create_note,
             notes::commands::get_note,
