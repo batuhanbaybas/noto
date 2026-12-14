@@ -25,3 +25,8 @@ pub fn update_note(app: AppHandle, id: String, content: String) -> Result<(), No
 pub fn set_note_color(app: AppHandle, id: String, color: String) -> Result<(), NoteError> {
     service::update_color(&app, &id, &color)
 }
+
+#[tauri::command]
+pub fn delete_note(app: AppHandle, id: String) -> Result<(), NoteError> {
+    service::delete(&app, &id)
+}

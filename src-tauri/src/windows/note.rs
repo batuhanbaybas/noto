@@ -53,3 +53,11 @@ pub fn open(app: &AppHandle, note_id: &str) -> tauri::Result<()> {
     .build()?;
     window.set_focus()
 }
+
+/// Destroys the note's window if it exists. Unlike `close`, this cannot be
+/// vetoed, so a deleted note never leaves a stale window behind.
+pub fn close(app: &AppHandle, note_id: &str) {
+    if let Some(window) = app.get_webview_window(&format!("{LABEL_PREFIX}{note_id}")) {
+        let _ = window.destroy();
+    }
+}

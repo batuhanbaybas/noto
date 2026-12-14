@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { NoteColor } from "@/shared/lib/noteColors";
 
-import { setNoteColor, updateNoteContent } from "../api/notesApi";
+import { deleteNote, setNoteColor, updateNoteContent } from "../api/notesApi";
 import type { Note } from "../schemas/noteSchema";
 import { noteKeys } from "./noteQueries";
 
@@ -40,6 +40,17 @@ export function useUpdateNoteColor() {
       queryClient.setQueryData<Note>(noteKeys.detail(id), (old) =>
         old ? { ...old, color, updatedAt: Date.now() } : old,
       );
+    },
+  });
+}
+
+export function useDeleteNote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deleteNote(id),
+    onSuccess: (_result, id) => {
+      queryClient.removeQueries({ queryKey: noteKeys.detail(id) });
     },
   });
 }

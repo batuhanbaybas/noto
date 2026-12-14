@@ -66,3 +66,9 @@ pub fn update_color(
     )?;
     Ok(changed == 1)
 }
+
+/// Deletes a note. Its `note_windows` row goes with it (`ON DELETE CASCADE`).
+/// Returns whether a note was deleted.
+pub fn delete(conn: &Connection, id: &str) -> rusqlite::Result<bool> {
+    Ok(conn.execute("DELETE FROM notes WHERE id = ?1", [id])? == 1)
+}

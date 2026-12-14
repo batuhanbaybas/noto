@@ -47,3 +47,12 @@ export async function setNoteColor(id: string, color: NoteColor): Promise<void> 
 export async function hideNoteWindow(): Promise<void> {
   await getCurrentWindow().hide();
 }
+
+/** Permanently deletes the note; the backend also closes its window. */
+export async function deleteNote(id: string): Promise<void> {
+  try {
+    await invoke("delete_note", { id });
+  } catch (reason) {
+    throw toError(reason);
+  }
+}

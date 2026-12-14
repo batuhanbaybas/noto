@@ -54,5 +54,8 @@ export function useNoteDraft(note: Note) {
     };
   }, [flush]);
 
-  return { update, flush, saveFailed: isError };
+  /** True when the note has no text yet, including unsaved edits. */
+  const isEmpty = useCallback(() => draftRef.current.trim() === "", []);
+
+  return { update, flush, isEmpty, saveFailed: isError };
 }

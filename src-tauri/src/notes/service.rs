@@ -78,3 +78,20 @@ pub fn update_color(app: &AppHandle, id: &str, color: &str) -> Result<(), NoteEr
         Err(err) => Err(err.into()),
     }
 }
+
+/// Permanently deletes a note and closes its window.
+pub fn delete(app: &AppHandle, id: &str) -> Result<(), NoteError> {
+    if !is_valid_id(id) {
+        return Err(NoteError::InvalidId(id.to_owned()));
+    }
+    {
+        let db = app.state::<Database>();
+        let conn = db.connection().lock().map_err(|_| lock_error())?;
+        if !repository::delete(&conn, id)? {
+            return Err(NoteError::NotFound(id.to_owned()));
+        }
+    }
+    // The row is gone; closing the window is best effort and cannot lose data.
+    windows::note::close(app, id);
+    Ok(())
+}
