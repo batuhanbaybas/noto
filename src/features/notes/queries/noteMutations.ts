@@ -35,7 +35,8 @@ export function useUpdateNoteColor() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, color }: UpdateNoteColorVariables) => setNoteColor(id, color),
+    mutationFn: ({ id, color }: UpdateNoteColorVariables) =>
+      setNoteColor(id, color),
     onSuccess: (_result, { id, color }) => {
       queryClient.setQueryData<Note>(noteKeys.detail(id), (old) =>
         old ? { ...old, color, updatedAt: Date.now() } : old,

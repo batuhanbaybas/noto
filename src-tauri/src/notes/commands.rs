@@ -4,7 +4,7 @@ use tauri::AppHandle;
 
 use super::error::NoteError;
 use super::model::Note;
-use super::service;
+use super::{service, trash};
 
 #[tauri::command]
 pub fn create_note(app: AppHandle) -> Result<Note, NoteError> {
@@ -28,5 +28,5 @@ pub fn set_note_color(app: AppHandle, id: String, color: String) -> Result<(), N
 
 #[tauri::command]
 pub fn delete_note(app: AppHandle, id: String) -> Result<(), NoteError> {
-    service::delete(&app, &id)
+    trash::delete(&app, &id)
 }

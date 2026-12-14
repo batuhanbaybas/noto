@@ -88,38 +88,3 @@ fn update_color_changes_color_and_rejects_unknown_ones() {
         "pink"
     );
 }
-
-#[test]
-fn delete_removes_the_note_and_its_window_state() {
-    let db = memory_db();
-    let conn = db.connection().lock().unwrap();
-    let note = repository::create(&conn, 1).unwrap();
-    let other = repository::create(&conn, 1).unwrap();
-    conn.execute(
-        "INSERT INTO note_windows (note_id, x_ratio, y_ratio, width_ratio, height_ratio, updated_at)
-         VALUES (?1, 0.1, 0.1, 0.2, 0.2, 1)",
-        [&note.id],
-    )
-    .unwrap();
-
-    assert!(repository::delete(&conn, &note.id).unwrap());
-
-    assert_eq!(repository::find(&conn, &note.id).unwrap(), None);
-    assert!(repository::find(&conn, &other.id).unwrap().is_some());
-    let windows: i64 = conn
-        .query_row("SELECT COUNT(*) FROM note_windows", [], |r| r.get(0))
-        .unwrap();
-    assert_eq!(windows, 0);
-}
-
-#[test]
-fn delete_reports_missing_note_and_late_saves_cannot_resurrect_it() {
-    let db = memory_db();
-    let conn = db.connection().lock().unwrap();
-    let note = repository::create(&conn, 1).unwrap();
-    assert!(repository::delete(&conn, &note.id).unwrap());
-
-    assert!(!repository::delete(&conn, &note.id).unwrap());
-    assert!(!repository::update_content(&conn, &note.id, "late", 2).unwrap());
-    assert_eq!(repository::find(&conn, &note.id).unwrap(), None);
-}

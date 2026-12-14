@@ -2,6 +2,8 @@ import { Button } from "../atoms";
 
 interface ConfirmBarProps {
   message: string;
+  /** Optional explanation shown under the message. */
+  description?: string;
   confirmLabel: string;
   cancelLabel: string;
   onConfirm: () => void;
@@ -14,6 +16,7 @@ interface ConfirmBarProps {
  */
 export function ConfirmBar({
   message,
+  description,
   confirmLabel,
   cancelLabel,
   onConfirm,
@@ -23,12 +26,17 @@ export function ConfirmBar({
     <div
       role="alertdialog"
       aria-label={message}
-      className="flex shrink-0 items-center justify-between gap-2 bg-current/10 px-3 py-1.5 text-sm"
+      className="flex shrink-0 items-center justify-between gap-3 bg-current/10 px-3 py-2 text-sm"
       onKeyDown={(event) => {
         if (event.key === "Escape") onCancel();
       }}
     >
-      <span className="min-w-0 truncate font-medium">{message}</span>
+      <div className="min-w-0">
+        <p className="font-medium">{message}</p>
+        {description ? (
+          <p className="text-xs leading-snug opacity-70">{description}</p>
+        ) : null}
+      </div>
       <div className="flex shrink-0 gap-1">
         <Button
           autoFocus

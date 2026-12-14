@@ -36,6 +36,11 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             let database = db::Database::open_in_dir(&data_dir)?;
             app.manage(database);
+            // Drop notes that have been in "Recently Deleted" past the retention
+            // period, before the tray lists them.
+            if let Err(err) = notes::purge_expired(app.handle()) {
+                eprintln!("failed to purge old deleted notes: {err}");
+            }
             tray::setup(app)?;
             Ok(())
         })

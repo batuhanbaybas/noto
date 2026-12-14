@@ -22,7 +22,10 @@ export async function getNote(id: string): Promise<Note> {
   }
 }
 
-export async function updateNoteContent(id: string, content: string): Promise<void> {
+export async function updateNoteContent(
+  id: string,
+  content: string,
+): Promise<void> {
   try {
     await invoke("update_note", { id, content });
   } catch (reason) {
@@ -35,7 +38,10 @@ export async function openExternalLink(href: string): Promise<void> {
   await openUrl(href);
 }
 
-export async function setNoteColor(id: string, color: NoteColor): Promise<void> {
+export async function setNoteColor(
+  id: string,
+  color: NoteColor,
+): Promise<void> {
   try {
     await invoke("set_note_color", { id, color });
   } catch (reason) {

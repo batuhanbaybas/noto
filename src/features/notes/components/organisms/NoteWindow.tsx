@@ -25,6 +25,13 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
   const deletion = useDeleteNote();
   const { mutate: changeColor } = useUpdateNoteColor();
 
+  // Save pending text first so the trashed note keeps its latest content, and
+  // never delete if that save failed.
+  const deleteNow = async () => {
+    setConfirmingDelete(false);
+    if (await flush()) deletion.mutate(note.id);
+  };
+
   return (
     <NoteWindowFrame
       color={note.color}
@@ -36,27 +43,29 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
       }
       toolbarEnd={
         <div className="flex items-center gap-0.5">
+          {!isEmpty ? (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Delete note"
+              title="Delete note"
+              className="text-current hover:bg-current/15 hover:text-current"
+              onClick={() => setConfirmingDelete(true)}
+            >
+              <Trash2 />
+            </Button>
+          ) : null}
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label="Delete note"
-            title="Delete note"
+            aria-label={isEmpty ? "Close and delete empty note" : "Hide note"}
+            title={isEmpty ? "Close (an empty note is deleted)" : "Hide note"}
             className="text-current hover:bg-current/15 hover:text-current"
             onClick={() => {
-              // Nothing to lose in an empty note, so skip the confirmation.
-              if (isEmpty()) deletion.mutate(note.id);
-              else setConfirmingDelete(true);
+              // An empty note has nothing to keep, so closing it deletes it.
+              if (isEmpty) void deleteNow();
+              else void hideNoteWindow();
             }}
-          >
-            <Trash2 />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label="Hide note"
-            title="Hide note"
-            className="text-current hover:bg-current/15 hover:text-current"
-            onClick={() => void hideNoteWindow()}
           >
             <X />
           </Button>
@@ -84,12 +93,10 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
           {confirmingDelete ? (
             <ConfirmBar
               message="Delete this note?"
+              description="You can restore it for 30 days from Recently Deleted in the tray menu."
               confirmLabel="Delete"
               cancelLabel="Cancel"
-              onConfirm={() => {
-                setConfirmingDelete(false);
-                deletion.mutate(note.id);
-              }}
+              onConfirm={() => void deleteNow()}
               onCancel={() => setConfirmingDelete(false)}
             />
           ) : null}
@@ -99,7 +106,7 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
       <RichTextEditor
         initialMarkdown={note.content}
         onChange={update}
-        onCommit={flush}
+        onCommit={() => void flush()}
         onLinkClick={(href) =>
           void openExternalLink(href).catch(() => undefined)
         }

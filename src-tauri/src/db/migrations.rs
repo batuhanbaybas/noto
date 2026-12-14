@@ -72,6 +72,13 @@ pub(super) const MIGRATIONS: &[&str] = &[
         ('forest',   9),
         ('wine',    10);
     "#,
+    // v3: soft delete. A non-NULL `deleted_at` (epoch ms) means the note is in
+    // "Recently Deleted"; it is purged for good after the retention period.
+    r#"
+    ALTER TABLE notes ADD COLUMN deleted_at INTEGER;
+    CREATE INDEX idx_notes_deleted_at ON notes (deleted_at)
+        WHERE deleted_at IS NOT NULL;
+    "#,
 ];
 
 /// Schema version this build of the app expects.

@@ -7,10 +7,11 @@
 mod autostart;
 mod lifecycle;
 mod menu;
+mod trash_menu;
 mod visibility;
 
 use tauri::tray::TrayIconBuilder;
-use tauri::{App, Manager};
+use tauri::{App, Listener, Manager};
 
 pub use lifecycle::{configure_app, handle_run_event};
 pub use visibility::show_all;
@@ -21,6 +22,13 @@ pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {
 
     let items = menu::TrayMenu::build(app.handle())?;
     let autostart_item = items.autostart.clone();
+
+    // Keep "Recently Deleted" in step with the database.
+    let handle = app.handle().clone();
+    let trash = items.trash.clone();
+    app.listen(crate::notes::TRASH_CHANGED, move |_| {
+        trash_menu::refresh(&handle, &trash);
+    });
 
     let mut builder = TrayIconBuilder::with_id("main")
         .menu(&items.menu)

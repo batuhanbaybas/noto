@@ -32,7 +32,7 @@ pub fn create(conn: &Connection, now_ms: i64) -> rusqlite::Result<Note> {
 
 pub fn find(conn: &Connection, id: &str) -> rusqlite::Result<Option<Note>> {
     conn.query_row(
-        &format!("SELECT {COLUMNS} FROM notes WHERE id = ?1"),
+        &format!("SELECT {COLUMNS} FROM notes WHERE id = ?1 AND deleted_at IS NULL"),
         [id],
         from_row,
     )
@@ -40,6 +40,8 @@ pub fn find(conn: &Connection, id: &str) -> rusqlite::Result<Option<Note>> {
 }
 
 /// Replaces the note's markdown content. Returns whether a note was updated.
+/// Trashed notes can still be updated so a save that was in flight when the
+/// note was deleted is not lost.
 pub fn update_content(
     conn: &Connection,
     id: &str,
@@ -65,10 +67,4 @@ pub fn update_color(
         (id, color, now_ms),
     )?;
     Ok(changed == 1)
-}
-
-/// Deletes a note. Its `note_windows` row goes with it (`ON DELETE CASCADE`).
-/// Returns whether a note was deleted.
-pub fn delete(conn: &Connection, id: &str) -> rusqlite::Result<bool> {
-    Ok(conn.execute("DELETE FROM notes WHERE id = ?1", [id])? == 1)
 }

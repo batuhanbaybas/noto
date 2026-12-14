@@ -34,3 +34,37 @@ pub const MAX_CONTENT_CHARS: usize = 2_000;
 pub fn fits_limits(content: &str) -> bool {
     content.chars().count() <= MAX_CONTENT_CHARS
 }
+
+/// A note in "Recently Deleted", reduced to what the menu needs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeletedNote {
+    pub id: String,
+    pub title: String,
+    /// Unix epoch milliseconds (UTC).
+    pub deleted_at: i64,
+}
+
+const TITLE_MAX_CHARS: usize = 32;
+
+/// Short label for a note: its first non-empty line without markdown markers.
+pub fn title_of(content: &str) -> String {
+    let line = content
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .unwrap_or("");
+    let line = line.trim_start_matches(['#', '>', '-', '*', ' ']);
+    let line = ["[ ]", "[x]", "[X]"]
+        .iter()
+        .find_map(|marker| line.strip_prefix(marker))
+        .unwrap_or(line)
+        .trim();
+    if line.is_empty() {
+        return "Untitled note".to_owned();
+    }
+    let mut title: String = line.chars().take(TITLE_MAX_CHARS).collect();
+    if line.chars().count() > TITLE_MAX_CHARS {
+        title.push('…');
+    }
+    title
+}
