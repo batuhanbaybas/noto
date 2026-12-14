@@ -1,0 +1,40 @@
+//! System tray (macOS menu bar) integration and tray-resident app lifecycle.
+//!
+//! noto is a tray application: it has no main window, it keeps running when
+//! every window is closed, and it is only quit from the tray menu. All of that
+//! native behavior lives here so the rest of the backend stays platform-agnostic.
+
+mod autostart;
+mod lifecycle;
+mod menu;
+mod visibility;
+
+use tauri::tray::TrayIconBuilder;
+use tauri::{App, Manager};
+
+pub use lifecycle::{configure_app, handle_run_event};
+pub use visibility::show_all;
+
+/// Builds the tray icon with its menu and registers the login-item behavior.
+pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {
+    autostart::ensure_enabled_on_first_run(app.handle());
+
+    let items = menu::TrayMenu::build(app.handle())?;
+    let autostart_item = items.autostart.clone();
+
+    let mut builder = TrayIconBuilder::with_id("main")
+        .menu(&items.menu)
+        // Left and right click both open the menu on every platform, so users
+        // get one predictable interaction.
+        .show_menu_on_left_click(true)
+        .on_menu_event(move |app, event| {
+            menu::handle_event(app, event.id.as_ref(), &autostart_item);
+        });
+
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+    builder.build(app.handle())?;
+    app.manage(items);
+    Ok(())
+}
