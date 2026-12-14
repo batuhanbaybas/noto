@@ -14,11 +14,14 @@ mod settings;
 #[cfg(test)]
 mod settings_tests;
 mod snooze;
+mod status;
 mod store;
 #[cfg(test)]
 mod tests;
 mod tip;
 mod window;
 
+pub use snooze::reveal;
+pub use status::{STATE_EVENT, current as status};
 pub use store::is_enabled;
 pub use window::{init, set_enabled};

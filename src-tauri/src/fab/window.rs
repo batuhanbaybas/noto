@@ -68,6 +68,12 @@ pub fn open(app: &AppHandle) -> Result<(), FabError> {
 /// Turns the button on or off and remembers the choice.
 pub fn set_enabled(app: &AppHandle, enabled: bool) -> Result<(), FabError> {
     with_db(app, |conn| Ok(repo::set_enabled(conn, enabled)?))?;
+    let result = apply_enabled(app, enabled);
+    super::status::notify(app);
+    result
+}
+
+fn apply_enabled(app: &AppHandle, enabled: bool) -> Result<(), FabError> {
     if enabled {
         return open(app);
     }

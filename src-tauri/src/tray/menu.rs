@@ -148,6 +148,15 @@ fn apply_autostart(app: &AppHandle, item: &CheckMenuItem<Wry>) {
 fn apply_fab(app: &AppHandle) {
     let item = &app.state::<TrayMenu>().fab;
     let want = item.is_checked().unwrap_or(false);
+    // The button is on but tucked away: the click means "bring it back", not
+    // "turn it off", so keep the check mark and show it.
+    if !want && crate::fab::status(app).hidden {
+        let _ = item.set_checked(true);
+        if let Err(err) = crate::fab::reveal(app) {
+            eprintln!("failed to show the floating button: {err}");
+        }
+        return;
+    }
     if let Err(err) = crate::fab::set_enabled(app, want) {
         eprintln!("failed to update the floating button: {err}");
         let _ = item.set_checked(!want);

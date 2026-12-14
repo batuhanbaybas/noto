@@ -7,8 +7,8 @@ pub const LABEL: &str = "main";
 /// Sent to the open main window with the route to show (e.g. "trash").
 pub const NAVIGATE: &str = "app:navigate";
 
-const SIZE: (f64, f64) = (780.0, 680.0);
-const MIN_SIZE: (f64, f64) = (560.0, 420.0);
+const SIZE: (f64, f64) = (960.0, 760.0);
+const MIN_SIZE: (f64, f64) = (640.0, 480.0);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {

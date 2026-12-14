@@ -45,3 +45,10 @@ export const fabSettingsSchema = z.object({
 });
 
 export type FabSettings = z.infer<typeof fabSettingsSchema>;
+
+/** Whether the button is on, and whether it is tucked away for a moment. */
+export const fabStatusSchema = z.object({
+  enabled: z.boolean(),
+  hidden: z.boolean(),
+});
+export type FabStatus = z.infer<typeof fabStatusSchema>;

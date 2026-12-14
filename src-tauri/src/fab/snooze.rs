@@ -25,6 +25,7 @@ pub fn hide(app: &AppHandle) -> Result<(), FabError> {
     };
     super::tip::hide(app);
     window.hide()?;
+    super::status::notify(app);
     let ticket = app.state::<Snooze>().0.fetch_add(1, Ordering::SeqCst) + 1;
     let app = app.clone();
     std::thread::spawn(move || {
@@ -42,5 +43,6 @@ pub fn reveal(app: &AppHandle) -> Result<(), FabError> {
     if store::is_enabled(app) {
         window::open(app)?;
     }
+    super::status::notify(app);
     Ok(())
 }

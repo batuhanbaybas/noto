@@ -13,6 +13,9 @@ import {
   QUICK_ACTIONS,
   fabQueries,
   quickActionInfo,
+  useFabStatusSync,
+  useRevealFab,
+  useSetFabEnabled,
   useUpdateFabSettings,
   type Corner,
   type FabSettings,
@@ -20,7 +23,7 @@ import {
 } from "@/features/fab";
 import { markDragHintSeen, wasDragHintSeen } from "../../storage/hintStorage";
 import { useReorderDrag } from "@/shared/hooks/useReorderDrag";
-import { Button } from "@/shared/ui/atoms";
+import { Button, Checkbox } from "@/shared/ui/atoms";
 import {
   ColorPicker,
   InfoNote,
@@ -66,6 +69,10 @@ function moved<T>(list: readonly T[], item: T, by: -1 | 1): T[] {
 /** Everything the user can change about the floating button. */
 export function FabSettingsSection() {
   const { data: settings } = useSuspenseQuery(fabQueries.settings());
+  const { data: status } = useSuspenseQuery(fabQueries.status());
+  useFabStatusSync();
+  const setEnabled = useSetFabEnabled();
+  const reveal = useRevealFab();
   const update = useUpdateFabSettings();
   const save = (patch: Partial<FabSettings>) =>
     update.mutate({ ...settings, ...patch });
@@ -96,12 +103,33 @@ export function FabSettingsSection() {
 
   return (
     <div>
-      <div className="border-b px-4 py-4">
-        <InfoNote>
-          Is the button covering something? Right-click it to hide it for a
-          minute; it comes back by itself.
-        </InfoNote>
-      </div>
+      <Section title="Floating button">
+        <label className="flex cursor-pointer items-center gap-3 text-sm">
+          <Checkbox
+            checked={status.enabled}
+            disabled={setEnabled.isPending}
+            onChange={(event) => setEnabled.mutate(event.target.checked)}
+          />
+          Show the floating button
+        </label>
+        {status.hidden ? (
+          <div className="flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2 text-sm">
+            <span>Hidden for a moment. It comes back by itself.</span>
+            <Button
+              size="xs"
+              disabled={reveal.isPending}
+              onClick={() => reveal.mutate()}
+            >
+              Show now
+            </Button>
+          </div>
+        ) : (
+          <InfoNote>
+            Is the button covering something? Right-click it to hide it for a
+            minute; it comes back by itself.
+          </InfoNote>
+        )}
+      </Section>
       <Section title="Corner">
         <SegmentedControl
           label="Corner"

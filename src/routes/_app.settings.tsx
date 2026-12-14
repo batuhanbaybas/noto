@@ -5,6 +5,9 @@ import { SettingsWindow } from "@/features/settings";
 
 export const Route = createFileRoute("/_app/settings")({
   loader: ({ context }) =>
-    context.queryClient.ensureQueryData(fabQueries.settings()),
+    Promise.all([
+      context.queryClient.ensureQueryData(fabQueries.settings()),
+      context.queryClient.ensureQueryData(fabQueries.status()),
+    ]),
   component: SettingsWindow,
 });

@@ -7,6 +7,7 @@ use super::error::FabError;
 use super::layout::Direction;
 use super::settings::FabSettings;
 use super::snooze;
+use super::status::{self, FabStatus};
 use super::store::{load_settings, with_db};
 use super::tip;
 use super::{repository, window};
@@ -50,4 +51,23 @@ pub fn fab_show_tip(app: AppHandle) -> Result<(), FabError> {
 #[tauri::command]
 pub fn fab_hide_tip(app: AppHandle) {
     tip::hide(&app);
+}
+
+#[tauri::command]
+pub fn fab_get_status(app: AppHandle) -> FabStatus {
+    status::current(&app)
+}
+
+/// Turns the button on or off (remembered across restarts).
+#[tauri::command]
+pub fn fab_set_enabled(app: AppHandle, enabled: bool) -> Result<FabStatus, FabError> {
+    window::set_enabled(&app, enabled)?;
+    Ok(status::current(&app))
+}
+
+/// Brings back a button that was tucked away, without waiting for the timer.
+#[tauri::command]
+pub fn fab_reveal(app: AppHandle) -> Result<FabStatus, FabError> {
+    snooze::reveal(&app)?;
+    Ok(status::current(&app))
 }

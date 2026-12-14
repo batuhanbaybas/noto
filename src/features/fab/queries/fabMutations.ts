@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { updateFabSettings } from "../api/fabApi";
+import { revealFab, setFabEnabled, updateFabSettings } from "../api/fabApi";
 import type { FabSettings } from "../schemas/fabSchema";
 import { fabKeys } from "./fabQueries";
 
@@ -28,5 +28,23 @@ export function useUpdateFabSettings() {
     },
     onSuccess: (settings) =>
       queryClient.setQueryData(fabKeys.settings(), settings),
+  });
+}
+
+/** Turns the floating button on or off. */
+export function useSetFabEnabled() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: setFabEnabled,
+    onSuccess: (status) => queryClient.setQueryData(fabKeys.status(), status),
+  });
+}
+
+/** Shows a tucked-away button again right now. */
+export function useRevealFab() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: revealFab,
+    onSuccess: (status) => queryClient.setQueryData(fabKeys.status(), status),
   });
 }

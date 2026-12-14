@@ -7,8 +7,10 @@ import { toCommandError } from "@/shared/lib/commandError";
 import {
   directionSchema,
   fabSettingsSchema,
+  fabStatusSchema,
   type Direction,
   type FabSettings,
+  type FabStatus,
   type QuickAction,
 } from "../schemas/fabSchema";
 
@@ -93,4 +95,35 @@ export async function onFabBlur(handler: () => void): Promise<() => void> {
   return getCurrentWindow().onFocusChanged(({ payload: focused }) => {
     if (!focused) handler();
   });
+}
+
+export async function getFabStatus(): Promise<FabStatus> {
+  try {
+    return fabStatusSchema.parse(await invoke("fab_get_status"));
+  } catch (reason) {
+    throw toCommandError(reason);
+  }
+}
+
+/** Turns the button on or off; remembered across restarts. */
+export async function setFabEnabled(enabled: boolean): Promise<FabStatus> {
+  try {
+    return fabStatusSchema.parse(await invoke("fab_set_enabled", { enabled }));
+  } catch (reason) {
+    throw toCommandError(reason);
+  }
+}
+
+/** Brings back a button that was tucked away, without waiting. */
+export async function revealFab(): Promise<FabStatus> {
+  try {
+    return fabStatusSchema.parse(await invoke("fab_reveal"));
+  } catch (reason) {
+    throw toCommandError(reason);
+  }
+}
+
+/** Calls `handler` when the button is turned on/off or tucked away/shown. */
+export function onFabStateChanged(handler: () => void): Promise<() => void> {
+  return listen("fab-state-changed", handler);
 }

@@ -49,6 +49,12 @@ pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {
             .state::<menu::TrayMenu>()
             .sync_note_items(&handle, excluding);
     });
+    // Settings can turn the button on or off too; keep the check mark honest.
+    let handle = app.handle().clone();
+    app.listen(crate::fab::STATE_EVENT, move |_| {
+        let enabled = crate::fab::is_enabled(&handle);
+        let _ = handle.state::<menu::TrayMenu>().fab.set_checked(enabled);
+    });
     app.manage(items);
     Ok(())
 }

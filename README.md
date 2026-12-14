@@ -4,21 +4,23 @@ A lightweight, local-first sticky notes app for **macOS** and **Windows**.
 
 Every note is its own floating desktop window. noto lives in the menu bar / system tray, stays out of your way, and keeps your notes on your machine. There is no account, no sync, and no network requirement.
 
-> **Status:** early development. The core note workflow works; several planned features (listed [below](#roadmap)) are not built yet.
+> **Status:** early development. The core note workflow works; several planned features (listed [below](#roadmap)) are not built yet. Global keyboard shortcuts were removed and will be redesigned.
 
 ## Features
 
 - **Floating note windows.** Each note is an independent, frameless, rounded window you can drag and resize. Only one window per note.
-- **Lives in the tray.** No main window and no Dock icon on macOS. Quit from the tray menu; closing a note never quits the app.
+- **Lives in the tray.** No Dock icon on macOS. Quit from the tray menu; closing a note or the main window never quits the app.
 - **Live markdown editing.** Type `**bold**`, `# heading`, `- list`, `- [ ] task`, `> quote`, `` `code` ``, or links and they format as you type. Notes are stored as markdown. Emoji work through the system picker (`Ctrl+Cmd+Space` on macOS, `Win+.` on Windows).
 - **Short by design.** A note holds up to 200 visible characters and 10 lines, so it is readable at a glance without scrolling. Input that would exceed the limit is refused, never silently truncated.
 - **Colors with readable text.** 11 note colors, including dark ones; the text color switches automatically for contrast. The choice is saved with the note.
 - **Automatic saving.** Every change is saved to SQLite in the background while you type, and flushed when you leave the note. The editor never waits on the database.
+- **One main window.** All Notes, Recently Deleted, and Settings are pages of a single window with a sidebar, so you switch between them without opening more windows. Opening one from the tray or the floating button while the window is open just changes its page.
 - **All Notes.** A searchable list of every note. Hidden notes can be brought back one at a time, and whether a note is shown or hidden is remembered across restarts.
-- **Recently Deleted.** Deleting a note moves it to a searchable trash window where you can restore it or delete it forever. Items are removed permanently after 30 days. Empty notes are deleted immediately.
+- **Recently Deleted.** Deleting a note moves it to a searchable trash page where you can restore it or delete it forever. Items are removed permanently after 30 days. Empty notes are deleted immediately.
 - **Remembers where you left them.** Position and size are saved per note and restored when the app starts; all your notes reopen. Positions are stored as percentages of the monitor's usable area, so they survive resolution, scaling, and monitor changes, and a note is always kept on screen.
 - **Always on top.** Pin any note above other windows with the pin button, or pin/unpin all open notes from the tray. The setting is saved per note on this device.
-- **Global keyboard shortcuts.** Create a note, show/hide all notes, or toggle always-on-top from any app (defaults: `Cmd/Ctrl+Alt+N`, `S`, `T`). Change or turn off each one in the Keyboard Shortcuts window; combinations already taken by the system or another app are refused with an explanation. Saved per device.
+- **Floating button.** A small always-on-top button in a screen corner of your choice. It fades to a low opacity when idle so it hides as little as possible, and fans out a radial menu on click (new note, all notes, show/hide notes, recently deleted). Hover for a short hint; right-click to hide it for one minute if it covers something. Turn it on or off from the tray or Settings; if it is tucked away, either one brings it back right away.
+- **Settings.** Choose the floating button's corner, color (or match the theme), idle and hover opacity, and which actions appear in its menu and in what order (drag to reorder). If every action is turned off, the button creates a new note directly. Light/dark theme is set here too. Saved per device.
 - **Launch at login.** Enabled once on the first run of an installed build; toggle it any time from the tray menu.
 - **Single instance.** Starting noto again brings the running instance forward instead of opening a second one.
 
@@ -28,10 +30,11 @@ Every note is its own floating desktop window. noto lives in the menu bar / syst
 | --- | --- |
 | New Note | Creates a note and opens its window |
 | All Notes… | Opens the searchable list of notes; show a hidden note or delete one |
+| Floating Button | Turns the floating button on or off; if it is tucked away, brings it back |
 | Show / Hide Notes | Hides or shows all note windows at once (only while notes exist) |
 | Always on Top | Keeps all open notes above other windows, or releases them (only while notes exist) |
 | Recently Deleted… | Opens the trash: search, restore, delete forever |
-| Keyboard Shortcuts… | Opens the shortcuts window: view, change, turn off, or reset |
+| Settings… | Opens the settings: floating button corner, color, opacity, and actions |
 | Launch at Login | Toggles starting noto when you log in |
 | Quit noto | Quits the app |
 
@@ -86,18 +89,21 @@ Nothing is sent anywhere. Schema changes are applied through versioned migration
 ```text
 src/                          React frontend
 ├── app/                      Router and providers
-├── routes/                   Thin route files (pages): /notes/$noteId, /trash
+├── routes/                   Thin route files (pages): /notes/$noteId, /_app (main window pages)
 ├── features/
-│   ├── notes/                Note window: schemas, api, queries, hooks, organisms
-│   └── trash/                Recently Deleted window
+│   ├── notes/                Note window and All Notes page
+│   ├── trash/                Recently Deleted page
+│   ├── fab/                  Floating button and its hint window
+│   └── settings/             Settings page and theme
 └── shared/
     ├── lib/                  Utilities, note colors, editor content limits
-    └── ui/                   Atomic Design: atoms, molecules, templates
+    └── ui/                   Atomic Design: atoms, molecules, organisms, templates
 
 src-tauri/src/                Rust backend
 ├── db/                       Connection setup and schema migrations
 ├── notes/                    Model, repositories (all SQL), use cases, commands
-├── windows/                  Native window management (notes, trash)
+├── fab/                      Floating button: settings, placement, windows, actions
+├── windows/                  Native window management (note windows, main window)
 └── tray/                     Tray icon, menu, lifecycle, launch at login
 ```
 
@@ -115,7 +121,8 @@ The full rules are in [`CLAUDE.md`](CLAUDE.md), [`ARCHITECTURE.md`](ARCHITECTURE
 
 Not built yet:
 
-- [ ] A way to reopen a single hidden note
+- [ ] Redesigned global keyboard shortcuts
+- [ ] Choose which monitor the floating button lives on
 - [ ] Tray icon designed for the menu bar (monochrome template icon)
 - [ ] Free-form note colors
 
