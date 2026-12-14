@@ -1,4 +1,4 @@
-//! Show or hide every note window at once from the tray or a shortcut.
+//! Show or hide every note window at once from the tray or the floating button.
 
 use tauri::{AppHandle, Manager, WebviewWindow};
 

@@ -1,6 +1,6 @@
 //! Hiding the button for a while, without turning it off. A button parked over
 //! another app's control gets in the way, so the user can tuck it away with a
-//! right click or a shortcut; it comes back by itself or on demand.
+//! right click; it comes back by itself after a short while.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -43,13 +43,4 @@ pub fn reveal(app: &AppHandle) -> Result<(), FabError> {
         window::open(app)?;
     }
     Ok(())
-}
-
-/// Hides the button if it is showing, otherwise brings it back.
-pub fn toggle(app: &AppHandle) -> Result<(), FabError> {
-    let showing = app
-        .get_webview_window(LABEL)
-        .and_then(|window| window.is_visible().ok())
-        .unwrap_or(false);
-    if showing { hide(app) } else { reveal(app) }
 }

@@ -82,6 +82,7 @@ export function FloatingActionButton() {
           onPointerLeave={hideTip}
           onContextMenu={(event) => {
             event.preventDefault();
+            hideTip();
             void hide();
           }}
           onClick={

@@ -13,17 +13,15 @@ pub enum QuickAction {
     AllNotes,
     ToggleNotes,
     RecentlyDeleted,
-    Shortcuts,
 }
 
 impl QuickAction {
     /// Every action, in the default order of the fan.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 4] = [
         Self::NewNote,
         Self::AllNotes,
         Self::ToggleNotes,
         Self::RecentlyDeleted,
-        Self::Shortcuts,
     ];
 }
 
@@ -35,7 +33,6 @@ pub fn run(app: &AppHandle, action: QuickAction) -> Result<(), FabError> {
         QuickAction::ToggleNotes => crate::notes::toggle_all_visible(app),
         QuickAction::AllNotes => crate::windows::notes_list::open(app)?,
         QuickAction::RecentlyDeleted => crate::windows::trash::open(app)?,
-        QuickAction::Shortcuts => crate::windows::shortcuts::open(app)?,
     }
     Ok(())
 }

@@ -99,8 +99,7 @@ export function FabSettingsSection() {
       <div className="border-b px-4 py-4">
         <InfoNote>
           Is the button covering something? Right-click it to hide it for a
-          minute, or use the &ldquo;Show / Hide Floating Button&rdquo; shortcut
-          (see Keyboard Shortcuts) to hide and bring it back any time.
+          minute; it comes back by itself.
         </InfoNote>
       </div>
       <Section title="Corner">

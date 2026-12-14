@@ -9,7 +9,6 @@ use super::visibility;
 const ID_NEW_NOTE: &str = "new_note";
 pub(super) const ID_TOGGLE_NOTES: &str = "toggle_notes";
 pub(super) const ID_ALWAYS_ON_TOP: &str = "always_on_top";
-const ID_SHORTCUTS: &str = "shortcuts";
 const ID_SETTINGS: &str = "settings";
 const ID_ALL_NOTES: &str = "all_notes";
 const ID_TRASH: &str = "trash";
@@ -20,7 +19,6 @@ const ID_QUIT: &str = "quit";
 /// Tray menu handles kept in managed state so they live as long as the app.
 pub struct TrayMenu {
     pub menu: Menu<Wry>,
-    pub new_note: MenuItem<Wry>,
     pub autostart: CheckMenuItem<Wry>,
     /// Shows or hides the floating button.
     pub fab: CheckMenuItem<Wry>,
@@ -65,8 +63,6 @@ impl TrayMenu {
             false,
             None::<&str>,
         )?;
-        let shortcuts =
-            MenuItem::with_id(app, ID_SHORTCUTS, "Keyboard Shortcuts…", true, None::<&str>)?;
         let settings = MenuItem::with_id(app, ID_SETTINGS, "Settings…", true, None::<&str>)?;
         let all_notes = MenuItem::with_id(app, ID_ALL_NOTES, "All Notes…", true, None::<&str>)?;
         let quit = MenuItem::with_id(app, ID_QUIT, "Quit noto", true, None::<&str>)?;
@@ -80,7 +76,6 @@ impl TrayMenu {
                 &toggle,
                 &always_on_top,
                 &trash,
-                &shortcuts,
                 &settings,
                 &fab,
                 &autostart,
@@ -90,7 +85,6 @@ impl TrayMenu {
         )?;
         Ok(Self {
             menu,
-            new_note,
             autostart,
             fab,
             toggle_notes: toggle,
@@ -109,11 +103,6 @@ pub fn handle_event(app: &AppHandle, id: &str, autostart: &CheckMenuItem<Wry>) {
         ID_ALL_NOTES => {
             if let Err(err) = crate::windows::notes_list::open(app) {
                 eprintln!("failed to open All Notes: {err}");
-            }
-        }
-        ID_SHORTCUTS => {
-            if let Err(err) = crate::windows::shortcuts::open(app) {
-                eprintln!("failed to open Keyboard Shortcuts: {err}");
             }
         }
         ID_SETTINGS => {

@@ -26,7 +26,7 @@ fn settings_round_trip_and_keep_the_enabled_flag() {
         idle_opacity: 25,
         hover_opacity: 80,
         actions: vec![
-            super::action::QuickAction::Shortcuts,
+            super::action::QuickAction::AllNotes,
             super::action::QuickAction::NewNote,
         ],
     };
@@ -57,4 +57,23 @@ fn an_empty_fan_is_saved_and_loaded_as_empty() {
     };
     save_settings(&conn, &settings).unwrap();
     assert!(load(&conn).unwrap().settings.actions.is_empty());
+}
+
+#[test]
+fn a_removed_action_in_the_saved_list_is_skipped() {
+    let db = db();
+    let conn = db.connection().lock().unwrap();
+    conn.execute(
+        "INSERT INTO fab_state (id, actions) VALUES (1, ?1)",
+        [r#"["new_note","shortcuts","all_notes"]"#],
+    )
+    .unwrap();
+    let actions = load(&conn).unwrap().settings.actions;
+    assert_eq!(
+        actions,
+        vec![
+            super::action::QuickAction::NewNote,
+            super::action::QuickAction::AllNotes
+        ]
+    );
 }

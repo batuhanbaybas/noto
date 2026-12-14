@@ -43,8 +43,16 @@ pub fn load(conn: &Connection) -> rusqlite::Result<Saved> {
 
 /// `None` when the stored text is damaged; the caller then falls back to the
 /// default items. An empty list is valid: the button then creates a note.
+/// Entries this version does not know (for example an action that was removed
+/// later) are skipped instead of discarding the whole list.
 fn parse_actions(json: &str) -> Option<Vec<QuickAction>> {
-    serde_json::from_str(json).ok()
+    let entries: Vec<serde_json::Value> = serde_json::from_str(json).ok()?;
+    Some(
+        entries
+            .into_iter()
+            .filter_map(|entry| serde_json::from_value(entry).ok())
+            .collect(),
+    )
 }
 
 pub fn set_enabled(conn: &Connection, enabled: bool) -> rusqlite::Result<()> {

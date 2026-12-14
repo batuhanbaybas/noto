@@ -1,5 +1,5 @@
 //! Regular (decorated) windows opened from the tray, such as "Recently Deleted"
-//! and "Keyboard Shortcuts". One instance each: a second request focuses it.
+//! and "All Notes". One instance each: a second request focuses it.
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 

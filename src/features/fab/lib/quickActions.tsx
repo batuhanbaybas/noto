@@ -1,11 +1,4 @@
-import {
-  Eye,
-  FilePlus,
-  Keyboard,
-  List,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react";
+import { Eye, FilePlus, List, Trash2, type LucideIcon } from "lucide-react";
 
 import type { QuickAction } from "../schemas/fabSchema";
 
@@ -21,7 +14,6 @@ export const QUICK_ACTIONS: readonly QuickActionInfo[] = [
   { action: "all_notes", label: "All notes", Icon: List },
   { action: "toggle_notes", label: "Show / hide notes", Icon: Eye },
   { action: "recently_deleted", label: "Recently deleted", Icon: Trash2 },
-  { action: "shortcuts", label: "Keyboard shortcuts", Icon: Keyboard },
 ];
 
 export function quickActionInfo(action: QuickAction): QuickActionInfo {

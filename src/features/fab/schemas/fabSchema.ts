@@ -14,7 +14,6 @@ export const quickActionSchema = z.enum([
   "all_notes",
   "toggle_notes",
   "recently_deleted",
-  "shortcuts",
 ]);
 
 export type QuickAction = z.infer<typeof quickActionSchema>;

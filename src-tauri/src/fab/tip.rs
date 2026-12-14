@@ -47,6 +47,10 @@ pub fn show(app: &AppHandle) -> Result<(), FabError> {
     let Some(button) = app.get_webview_window(window::LABEL) else {
         return Ok(());
     };
+    // A button that is tucked away (hidden) must not leave its hint behind.
+    if !button.is_visible()? {
+        return Ok(());
+    }
     if app
         .state::<Runtime>()
         .0
