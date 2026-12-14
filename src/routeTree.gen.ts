@@ -9,13 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as FabRouteImport } from './routes/fab'
 import { Route as FabTipRouteImport } from './routes/fab-tip'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as TrashRouteImport } from './routes/trash'
-import { Route as NotesIndexRouteImport } from './routes/notes.index'
+import { Route as AppSettingsRouteImport } from './routes/_app.settings'
+import { Route as AppTrashRouteImport } from './routes/_app.trash'
 import { Route as NotesNoteIdRouteImport } from './routes/notes.$noteId'
+import { Route as AppNotesIndexRouteImport } from './routes/_app.notes.index'
 
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FabRoute = FabRouteImport.update({
   id: '/fab',
   path: '/fab',
@@ -26,79 +31,101 @@ const FabTipRoute = FabTipRouteImport.update({
   path: '/fab-tip',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
+const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const TrashRoute = TrashRouteImport.update({
+const AppTrashRoute = AppTrashRouteImport.update({
   id: '/trash',
   path: '/trash',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotesIndexRoute = NotesIndexRouteImport.update({
-  id: '/notes/',
-  path: '/notes/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 const NotesNoteIdRoute = NotesNoteIdRouteImport.update({
   id: '/notes/$noteId',
   path: '/notes/$noteId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppNotesIndexRoute = AppNotesIndexRouteImport.update({
+  id: '/notes/',
+  path: '/notes/',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof AppRouteWithChildren
   '/fab': typeof FabRoute
   '/fab-tip': typeof FabTipRoute
-  '/settings': typeof SettingsRoute
-  '/trash': typeof TrashRoute
+  '/settings': typeof AppSettingsRoute
+  '/trash': typeof AppTrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
-  '/notes/': typeof NotesIndexRoute
+  '/notes/': typeof AppNotesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof AppRouteWithChildren
   '/fab': typeof FabRoute
   '/fab-tip': typeof FabTipRoute
-  '/settings': typeof SettingsRoute
-  '/trash': typeof TrashRoute
+  '/settings': typeof AppSettingsRoute
+  '/trash': typeof AppTrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
-  '/notes': typeof NotesIndexRoute
+  '/notes': typeof AppNotesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_app': typeof AppRouteWithChildren
   '/fab': typeof FabRoute
   '/fab-tip': typeof FabTipRoute
-  '/settings': typeof SettingsRoute
-  '/trash': typeof TrashRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/trash': typeof AppTrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
-  '/notes/': typeof NotesIndexRoute
+  '/_app/notes/': typeof AppNotesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/fab' | '/fab-tip' | '/settings' | '/trash' | '/notes/$noteId' | '/notes/'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/fab' | '/fab-tip' | '/settings' | '/trash' | '/notes/$noteId' | '/notes'
-  id:
-    | '__root__'
+    | '/'
     | '/fab'
     | '/fab-tip'
     | '/settings'
     | '/trash'
     | '/notes/$noteId'
     | '/notes/'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/fab'
+    | '/fab-tip'
+    | '/settings'
+    | '/trash'
+    | '/notes/$noteId'
+    | '/notes'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/fab'
+    | '/fab-tip'
+    | '/_app/settings'
+    | '/_app/trash'
+    | '/notes/$noteId'
+    | '/_app/notes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AppRoute: typeof AppRouteWithChildren
   FabRoute: typeof FabRoute
   FabTipRoute: typeof FabTipRoute
-  SettingsRoute: typeof SettingsRoute
-  TrashRoute: typeof TrashRoute
   NotesNoteIdRoute: typeof NotesNoteIdRoute
-  NotesIndexRoute: typeof NotesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fab': {
       id: '/fab'
       path: '/fab'
@@ -113,26 +140,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FabTipRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings': {
-      id: '/settings'
+    '/_app/settings': {
+      id: '/_app/settings'
       path: '/settings'
       fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/trash': {
-      id: '/trash'
+    '/_app/trash': {
+      id: '/_app/trash'
       path: '/trash'
       fullPath: '/trash'
-      preLoaderRoute: typeof TrashRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notes/': {
-      id: '/notes/'
-      path: '/notes'
-      fullPath: '/notes/'
-      preLoaderRoute: typeof NotesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppTrashRouteImport
+      parentRoute: typeof AppRoute
     }
     '/notes/$noteId': {
       id: '/notes/$noteId'
@@ -141,16 +161,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotesNoteIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/notes/': {
+      id: '/_app/notes/'
+      path: '/notes'
+      fullPath: '/notes/'
+      preLoaderRoute: typeof AppNotesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppTrashRoute: typeof AppTrashRoute
+  AppNotesIndexRoute: typeof AppNotesIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppSettingsRoute: AppSettingsRoute,
+  AppTrashRoute: AppTrashRoute,
+  AppNotesIndexRoute: AppNotesIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
+  AppRoute: AppRouteWithChildren,
   FabRoute: FabRoute,
   FabTipRoute: FabTipRoute,
-  SettingsRoute: SettingsRoute,
-  TrashRoute: TrashRoute,
   NotesNoteIdRoute: NotesNoteIdRoute,
-  NotesIndexRoute: NotesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -5,7 +5,7 @@ import { TrashWindow, trashQueries } from "@/features/trash";
 
 const searchSchema = z.object({ q: z.string().catch("") });
 
-export const Route = createFileRoute("/trash")({
+export const Route = createFileRoute("/_app/trash")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({ q: search.q }),
   loader: ({ context, deps }) =>

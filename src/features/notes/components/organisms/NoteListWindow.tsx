@@ -51,7 +51,6 @@ export function NoteListWindow({ query, onQueryChange }: NoteListWindowProps) {
     <ListWindowLayout
       headerActions={<ThemeToggle />}
       title="All Notes"
-      current="notes"
       toolbar={
         <SearchField
           label="Search notes"
@@ -73,7 +72,7 @@ export function NoteListWindow({ query, onQueryChange }: NoteListWindowProps) {
           {pendingDelete ? (
             <ConfirmBar
               message="Delete this note?"
-              description="You can restore it for 30 days from Recently Deleted in the tray menu."
+              description="You can restore it for 30 days from Recently Deleted."
               confirmLabel="Delete"
               cancelLabel="Cancel"
               onCancel={() => setPendingDelete(null)}

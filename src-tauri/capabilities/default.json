@@ -4,9 +4,7 @@
   "description": "Capability for note windows and the utility windows",
   "windows": [
     "note-*",
-    "notes",
-    "trash",
-    "settings",
+    "main",
     "fab",
     "fab-tip"
   ],

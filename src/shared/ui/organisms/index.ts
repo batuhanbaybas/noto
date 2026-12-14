@@ -1,1 +1,1 @@
-export { WindowSwitcher } from "./WindowSwitcher";
+export { AppSidebar, type SidebarEntry } from "./AppSidebar";

@@ -1,9 +1,5 @@
 //! Native window management, isolated from note data and business rules.
 
-pub mod commands;
+pub mod app_window;
 pub mod note;
-pub mod notes_list;
 pub mod placement;
-pub mod settings;
-pub mod trash;
-pub mod utility;

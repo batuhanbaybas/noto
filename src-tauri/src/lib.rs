@@ -45,7 +45,6 @@ pub fn run() {
             notes::commands::empty_trash,
             notes::commands::get_note_always_on_top,
             notes::commands::set_note_always_on_top,
-            windows::commands::open_app_window,
             fab::commands::fab_set_expanded,
             fab::commands::fab_run_action,
             fab::commands::fab_hide,

@@ -1,13 +1,16 @@
-import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 
-import type { AppWindow } from "./appWindows";
-import { toCommandError } from "./commandError";
+import { appPageSchema, type AppPage } from "./appPages";
 
-/** Opens another app window, or brings it to the front if it is open. */
-export async function openAppWindow(window: AppWindow): Promise<void> {
-  try {
-    await invoke("open_app_window", { window });
-  } catch (reason) {
-    throw toCommandError(reason);
-  }
+/**
+ * Calls `handler` when Rust asks the main window to show another page, e.g.
+ * from the tray menu while the window is already open.
+ */
+export function onNavigateRequest(
+  handler: (page: AppPage) => void,
+): Promise<() => void> {
+  return listen<unknown>("app:navigate", ({ payload }) => {
+    const page = appPageSchema.safeParse(payload);
+    if (page.success) handler(page.data);
+  });
 }

@@ -52,7 +52,6 @@ export function TrashWindow({ query, onQueryChange }: TrashWindowProps) {
     <ListWindowLayout
       headerActions={<ThemeToggle />}
       title="Recently Deleted"
-      current="trash"
       toolbar={
         <SearchField
           label="Search deleted notes"

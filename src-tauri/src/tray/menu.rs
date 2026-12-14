@@ -5,6 +5,7 @@ use tauri::{AppHandle, Manager, Wry};
 use tauri_plugin_autostart::ManagerExt;
 
 use super::visibility;
+use crate::windows::app_window::Page;
 
 const ID_NEW_NOTE: &str = "new_note";
 pub(super) const ID_TOGGLE_NOTES: &str = "toggle_notes";
@@ -101,17 +102,17 @@ pub fn handle_event(app: &AppHandle, id: &str, autostart: &CheckMenuItem<Wry>) {
             }
         }
         ID_ALL_NOTES => {
-            if let Err(err) = crate::windows::notes_list::open(app) {
+            if let Err(err) = crate::windows::app_window::open(app, Page::Notes) {
                 eprintln!("failed to open All Notes: {err}");
             }
         }
         ID_SETTINGS => {
-            if let Err(err) = crate::windows::settings::open(app) {
+            if let Err(err) = crate::windows::app_window::open(app, Page::Settings) {
                 eprintln!("failed to open Settings: {err}");
             }
         }
         ID_TRASH => {
-            if let Err(err) = crate::windows::trash::open(app) {
+            if let Err(err) = crate::windows::app_window::open(app, Page::Trash) {
                 eprintln!("failed to open Recently Deleted: {err}");
             }
         }

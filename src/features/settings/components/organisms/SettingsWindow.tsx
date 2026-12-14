@@ -8,7 +8,6 @@ export function SettingsWindow() {
   return (
     <ListWindowLayout
       title="Settings"
-      current="settings"
       headerActions={<ThemeToggle />}
       footer={
         <p className="shrink-0 border-t px-4 py-2 text-xs text-muted-foreground">
