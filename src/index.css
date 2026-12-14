@@ -75,7 +75,37 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Every window is a transparent native window and draws its own (rounded)
+     background, so the page itself must never paint from the first frame. */
+  html,
   body {
-    @apply bg-background text-foreground;
+    background: transparent;
   }
+  body {
+    @apply text-foreground;
+  }
+}
+
+/* Note color palette. Keys match the `note_colors` table; add new colors in a
+   DB migration and here, nowhere else. */
+:root {
+  --note-yellow: oklch(0.95 0.12 95);
+  --note-pink: oklch(0.9 0.08 355);
+  --note-green: oklch(0.92 0.1 150);
+  --note-blue: oklch(0.91 0.07 235);
+  --note-purple: oklch(0.89 0.08 300);
+  --note-orange: oklch(0.91 0.1 60);
+  --note-gray: oklch(0.92 0 0);
+  --note-foreground: oklch(0.25 0.02 80);
+}
+
+@theme inline {
+  --color-note-yellow: var(--note-yellow);
+  --color-note-pink: var(--note-pink);
+  --color-note-green: var(--note-green);
+  --color-note-blue: var(--note-blue);
+  --color-note-purple: var(--note-purple);
+  --color-note-orange: var(--note-orange);
+  --color-note-gray: var(--note-gray);
+  --color-note-foreground: var(--note-foreground);
 }

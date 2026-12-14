@@ -157,8 +157,9 @@ After implementation:
 
 ### Running and Testing the App
 
-- Test the application only through the development server: `npm run tauri dev`.
-- Never run `npm run tauri build` or create production bundles/installers to test changes.
+- Test the application only through the development server: `yarn tauri dev`.
+- Never run `yarn tauri build` or create production bundles/installers to test changes.
+- Use yarn as the only package manager (`yarn add`, `yarn add -D`); never use npm or commit `package-lock.json`.
 - Only produce a production build when explicitly asked.
 
 ## Product Scope

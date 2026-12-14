@@ -1,5 +1,7 @@
 mod db;
+mod notes;
 mod tray;
+mod windows;
 
 use tauri::Manager;
 
@@ -23,6 +25,11 @@ pub fn run() {
 
     let mut app = builder
         .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![
+            notes::commands::create_note,
+            notes::commands::get_note,
+            notes::commands::update_note
+        ])
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             let database = db::Database::open_in_dir(&data_dir)?;

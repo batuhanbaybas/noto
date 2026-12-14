@@ -1,0 +1,1 @@
+export { NoteWindowFrame } from "./NoteWindowFrame";

@@ -38,6 +38,12 @@ impl Database {
         Self::from_connection(conn)
     }
 
+    /// In-memory database with the full schema, for repository tests.
+    #[cfg(test)]
+    pub fn open_in_memory() -> Result<Self, DbError> {
+        Self::from_connection(Connection::open_in_memory()?)
+    }
+
     fn from_connection(mut conn: Connection) -> Result<Self, DbError> {
         // Foreign key enforcement is per-connection and off by default.
         conn.pragma_update(None, "foreign_keys", true)?;

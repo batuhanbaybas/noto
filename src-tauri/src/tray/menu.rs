@@ -6,6 +6,7 @@ use tauri_plugin_autostart::ManagerExt;
 
 use super::visibility;
 
+const ID_NEW_NOTE: &str = "new_note";
 const ID_TOGGLE_NOTES: &str = "toggle_notes";
 const ID_AUTOSTART: &str = "autostart";
 const ID_QUIT: &str = "quit";
@@ -18,6 +19,7 @@ pub struct TrayMenu {
 
 impl TrayMenu {
     pub fn build(app: &AppHandle) -> tauri::Result<Self> {
+        let new_note = MenuItem::with_id(app, ID_NEW_NOTE, "New Note", true, None::<&str>)?;
         let toggle = MenuItem::with_id(
             app,
             ID_TOGGLE_NOTES,
@@ -36,13 +38,18 @@ impl TrayMenu {
         )?;
         let quit = MenuItem::with_id(app, ID_QUIT, "Quit noto", true, None::<&str>)?;
         let separator = PredefinedMenuItem::separator(app)?;
-        let menu = Menu::with_items(app, &[&toggle, &autostart, &separator, &quit])?;
+        let menu = Menu::with_items(app, &[&new_note, &toggle, &autostart, &separator, &quit])?;
         Ok(Self { menu, autostart })
     }
 }
 
 pub fn handle_event(app: &AppHandle, id: &str, autostart: &CheckMenuItem<Wry>) {
     match id {
+        ID_NEW_NOTE => {
+            if let Err(err) = crate::notes::create_and_open(app) {
+                eprintln!("failed to create note: {err}");
+            }
+        }
         ID_TOGGLE_NOTES => visibility::toggle_all(app),
         ID_AUTOSTART => apply_autostart(app, autostart),
         ID_QUIT => app.exit(0),
