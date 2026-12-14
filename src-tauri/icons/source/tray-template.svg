@@ -1,0 +1,5 @@
+<!-- noto menu bar mark. Black + alpha only: macOS recolours template images. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="2 2 20 20" fill="#000">
+  <path d="M4 21V11a8 8 0 0 1 16 0v4h-4.500a1 1 0 0 0-1 1v-5a2.500 2.500 0 0 0-5 0v10z"/>
+  <path d="M15.200 16.200H20L15.200 21z"/>
+</svg>

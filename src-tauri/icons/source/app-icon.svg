@@ -1,0 +1,8 @@
+<!-- noto app icon: the "folded n" mark on a note-yellow tile (macOS icon grid). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#FFE978"/>
+  <g transform="translate(164 164) scale(29)" fill="#2B2612">
+    <path d="M4 21V11a8 8 0 0 1 16 0v4h-4.500a1 1 0 0 0-1 1v-5a2.500 2.500 0 0 0-5 0v10z"/>
+    <path d="M15.200 16.200H20L15.200 21z"/>
+  </g>
+</svg>

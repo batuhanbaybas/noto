@@ -5,6 +5,7 @@
 //! native behavior lives here so the rest of the backend stays platform-agnostic.
 
 mod autostart;
+mod icon;
 mod lifecycle;
 mod menu;
 mod menu_sync;
@@ -33,9 +34,7 @@ pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {
             menu::handle_event(app, event.id.as_ref(), &autostart_item);
         });
 
-    if let Some(icon) = app.default_window_icon() {
-        builder = builder.icon(icon.clone());
-    }
+    builder = icon::apply(app, builder);
     builder.build(app.handle())?;
 
     // No notes yet at startup, so the toggle starts out hidden.
