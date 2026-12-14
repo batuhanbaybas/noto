@@ -75,3 +75,11 @@ pub fn list_live_ids(conn: &Connection) -> rusqlite::Result<Vec<String>> {
         conn.prepare("SELECT id FROM notes WHERE deleted_at IS NULL ORDER BY created_at, id")?;
     stmt.query_map([], |row| row.get(0))?.collect()
 }
+
+/// All notes that are not deleted, most recently edited first.
+pub fn list_live(conn: &Connection) -> rusqlite::Result<Vec<Note>> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT {COLUMNS} FROM notes WHERE deleted_at IS NULL ORDER BY updated_at DESC, id"
+    ))?;
+    stmt.query_map([], from_row)?.collect()
+}

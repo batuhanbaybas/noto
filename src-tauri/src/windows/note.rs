@@ -23,19 +23,25 @@ pub fn is_note_window(label: &str) -> bool {
     label.starts_with(LABEL_PREFIX)
 }
 
+/// How a note window should come up.
+pub struct OpenOptions<'a> {
+    pub always_on_top: bool,
+    /// Saved position and size; `None` cascades from the screen center.
+    pub geometry: Option<&'a WindowGeometry>,
+    /// False restores a note that the user had hidden: created, but not shown.
+    pub visible: bool,
+}
+
 /// Opens the window for `note_id`, or focuses it if it already exists.
 /// Window labels are unique, so a duplicate can never be created.
-pub fn open(
-    app: &AppHandle,
-    note_id: &str,
-    always_on_top: bool,
-    saved: Option<&WindowGeometry>,
-) -> tauri::Result<()> {
+pub fn open(app: &AppHandle, note_id: &str, options: &OpenOptions) -> tauri::Result<()> {
     let label = format!("{LABEL_PREFIX}{note_id}");
 
     if let Some(window) = app.get_webview_window(&label) {
         window.unminimize()?;
-        window.show()?;
+        if options.visible {
+            window.show()?;
+        }
         return window.set_focus();
     }
 
@@ -58,7 +64,7 @@ pub fn open(
     .center()
     // Notes draw their own title area; the frontend provides the drag region.
     .decorations(false)
-    .always_on_top(always_on_top)
+    .always_on_top(options.always_on_top)
     // Transparent window so the rounded corners drawn by the frontend show the
     // desktop behind them instead of the webview's white background.
     // macOS needs `macOSPrivateApi` (tauri.conf.json) + the `macos-private-api` feature.
@@ -68,7 +74,7 @@ pub fn open(
     // Windows: keep the app tray-only. No effect on macOS (Accessory app).
     .skip_taskbar(true)
     .build()?;
-    match saved {
+    match options.geometry {
         // Restore where the user left it, kept inside the monitor.
         Some(geometry) => placement::apply(&window, geometry, MIN_SIZE)?,
         None if offset > 0.0 => {
@@ -81,7 +87,10 @@ pub fn open(
     }
     window.show()?;
     let _ = app.emit(NOTES_CHANGED, "");
-    window.set_focus()
+    if options.visible {
+        window.set_focus()?;
+    }
+    Ok(())
 }
 
 /// Destroys the note's window if it exists. Unlike `close`, this cannot be
@@ -143,4 +152,25 @@ pub fn all_always_on_top(app: &AppHandle, excluding: Option<&str>) -> bool {
         && windows
             .iter()
             .all(|(_, w)| w.is_always_on_top().unwrap_or(false))
+}
+
+/// Shows (and focuses) or hides an open note window. Hiding keeps the editor
+/// state and geometry intact.
+pub fn set_visible(app: &AppHandle, note_id: &str, visible: bool) -> tauri::Result<()> {
+    let Some(window) = app.get_webview_window(&format!("{LABEL_PREFIX}{note_id}")) else {
+        return Ok(());
+    };
+    if visible {
+        window.unminimize()?;
+        window.show()?;
+        window.set_focus()
+    } else {
+        window.hide()
+    }
+}
+
+/// True if the note has a window and it is currently shown.
+pub fn is_visible(app: &AppHandle, note_id: &str) -> bool {
+    app.get_webview_window(&format!("{LABEL_PREFIX}{note_id}"))
+        .is_some_and(|w| w.is_visible().unwrap_or(false))
 }

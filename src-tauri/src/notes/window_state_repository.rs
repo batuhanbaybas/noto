@@ -96,3 +96,28 @@ pub fn save_geometry(
     )?;
     Ok(())
 }
+
+/// Whether the note's window should be shown at launch. A note that never had
+/// a setting saved is shown.
+pub fn is_open(conn: &Connection, note_id: &str) -> rusqlite::Result<bool> {
+    let value: Option<bool> = conn
+        .query_row(
+            "SELECT is_open FROM note_windows WHERE note_id = ?1",
+            [note_id],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(value.unwrap_or(true))
+}
+
+/// Saves whether the window is shown. Fails with a foreign key violation if
+/// the note does not exist.
+pub fn set_open(conn: &Connection, note_id: &str, open: bool, now_ms: i64) -> rusqlite::Result<()> {
+    conn.execute(
+        "INSERT INTO note_windows (note_id, is_open, updated_at) VALUES (?1, ?2, ?3)
+         ON CONFLICT (note_id) DO UPDATE
+         SET is_open = excluded.is_open, updated_at = excluded.updated_at",
+        (note_id, open, now_ms),
+    )?;
+    Ok(())
+}

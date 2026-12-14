@@ -10,6 +10,7 @@ const ID_NEW_NOTE: &str = "new_note";
 const ID_TOGGLE_NOTES: &str = "toggle_notes";
 const ID_ALWAYS_ON_TOP: &str = "always_on_top";
 const ID_SHORTCUTS: &str = "shortcuts";
+const ID_ALL_NOTES: &str = "all_notes";
 const ID_TRASH: &str = "trash";
 const ID_AUTOSTART: &str = "autostart";
 const ID_QUIT: &str = "quit";
@@ -54,6 +55,7 @@ impl TrayMenu {
         )?;
         let shortcuts =
             MenuItem::with_id(app, ID_SHORTCUTS, "Keyboard Shortcuts…", true, None::<&str>)?;
+        let all_notes = MenuItem::with_id(app, ID_ALL_NOTES, "All Notes…", true, None::<&str>)?;
         let quit = MenuItem::with_id(app, ID_QUIT, "Quit noto", true, None::<&str>)?;
         let trash = MenuItem::with_id(app, ID_TRASH, "Recently Deleted…", true, None::<&str>)?;
         let separator = PredefinedMenuItem::separator(app)?;
@@ -61,6 +63,7 @@ impl TrayMenu {
             app,
             &[
                 &new_note,
+                &all_notes,
                 &toggle,
                 &always_on_top,
                 &trash,
@@ -85,6 +88,11 @@ pub fn handle_event(app: &AppHandle, id: &str, autostart: &CheckMenuItem<Wry>) {
         ID_NEW_NOTE => {
             if let Err(err) = crate::notes::create_and_open(app) {
                 eprintln!("failed to create note: {err}");
+            }
+        }
+        ID_ALL_NOTES => {
+            if let Err(err) = crate::windows::notes_list::open(app) {
+                eprintln!("failed to open All Notes: {err}");
             }
         }
         ID_SHORTCUTS => {

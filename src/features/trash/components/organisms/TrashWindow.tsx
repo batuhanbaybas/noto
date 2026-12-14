@@ -5,7 +5,7 @@ import { Button } from "@/shared/ui/atoms";
 import { ConfirmBar, SearchField } from "@/shared/ui/molecules";
 import { ListWindowLayout } from "@/shared/ui/templates";
 
-import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { useTrashSync } from "../../hooks/useTrashSync";
 import {
   useEmptyTrash,

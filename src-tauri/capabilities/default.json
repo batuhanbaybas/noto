@@ -4,6 +4,7 @@
   "description": "Capability for note windows and the utility windows",
   "windows": [
     "note-*",
+    "notes",
     "trash",
     "shortcuts"
   ],
@@ -13,7 +14,6 @@
     "autostart:allow-enable",
     "autostart:allow-disable",
     "autostart:allow-is-enabled",
-    "core:window:allow-start-dragging",
-    "core:window:allow-hide"
+    "core:window:allow-start-dragging"
   ]
 }

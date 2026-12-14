@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/atoms";
 import { ColorPicker, ConfirmBar, RichTextEditor } from "@/shared/ui/molecules";
 import { NoteWindowFrame } from "@/shared/ui/templates";
 
-import { hideNoteWindow, openExternalLink } from "../../api/notesApi";
+import { hideNote, openExternalLink } from "../../api/notesApi";
 import { useAlwaysOnTop } from "../../hooks/useAlwaysOnTop";
 import { useNoteDraft } from "../../hooks/useNoteDraft";
 import { useDeleteNote, useUpdateNoteColor } from "../../queries/noteMutations";
@@ -79,7 +79,7 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
             onClick={() => {
               // An empty note has nothing to keep, so closing it deletes it.
               if (isEmpty) void deleteNow();
-              else void hideNoteWindow();
+              else void hideNote(note.id);
             }}
           >
             <X />

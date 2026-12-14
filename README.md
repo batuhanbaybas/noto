@@ -14,6 +14,7 @@ Every note is its own floating desktop window. noto lives in the menu bar / syst
 - **Short by design.** A note holds up to 200 visible characters and 10 lines, so it is readable at a glance without scrolling. Input that would exceed the limit is refused, never silently truncated.
 - **Colors with readable text.** 11 note colors, including dark ones; the text color switches automatically for contrast. The choice is saved with the note.
 - **Automatic saving.** Every change is saved to SQLite in the background while you type, and flushed when you leave the note. The editor never waits on the database.
+- **All Notes.** A searchable list of every note. Hidden notes can be brought back one at a time, and whether a note is shown or hidden is remembered across restarts.
 - **Recently Deleted.** Deleting a note moves it to a searchable trash window where you can restore it or delete it forever. Items are removed permanently after 30 days. Empty notes are deleted immediately.
 - **Remembers where you left them.** Position and size are saved per note and restored when the app starts; all your notes reopen. Positions are stored as percentages of the monitor's usable area, so they survive resolution, scaling, and monitor changes, and a note is always kept on screen.
 - **Always on top.** Pin any note above other windows with the pin button, or pin/unpin all open notes from the tray. The setting is saved per note on this device.
@@ -26,6 +27,7 @@ Every note is its own floating desktop window. noto lives in the menu bar / syst
 | Item | What it does |
 | --- | --- |
 | New Note | Creates a note and opens its window |
+| All Notes… | Opens the searchable list of notes; show a hidden note or delete one |
 | Show / Hide Notes | Hides or shows all note windows at once (only while notes exist) |
 | Always on Top | Keeps all open notes above other windows, or releases them (only while notes exist) |
 | Recently Deleted… | Opens the trash: search, restore, delete forever |

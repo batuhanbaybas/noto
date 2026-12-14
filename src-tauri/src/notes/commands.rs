@@ -3,8 +3,8 @@
 use tauri::AppHandle;
 
 use super::error::NoteError;
-use super::model::{DeletedNote, Note};
-use super::{service, trash, window_state};
+use super::model::{DeletedNote, Note, NoteSummary};
+use super::{note_list, service, trash, visibility, window_state};
 
 #[tauri::command]
 pub fn create_note(app: AppHandle) -> Result<Note, NoteError> {
@@ -62,4 +62,21 @@ pub fn get_note_always_on_top(app: AppHandle, id: String) -> Result<bool, NoteEr
 #[tauri::command]
 pub fn set_note_always_on_top(app: AppHandle, id: String, value: bool) -> Result<(), NoteError> {
     window_state::set_always_on_top(&app, &id, value)
+}
+
+#[tauri::command]
+pub fn list_notes(app: AppHandle, query: Option<String>) -> Result<Vec<NoteSummary>, NoteError> {
+    note_list::list(&app, query.as_deref().unwrap_or(""))
+}
+
+/// Shows a note's window (opening it if needed) and remembers that it is shown.
+#[tauri::command]
+pub fn show_note(app: AppHandle, id: String) -> Result<(), NoteError> {
+    visibility::show(&app, &id)
+}
+
+/// Hides a note's window and remembers that it is hidden.
+#[tauri::command]
+pub fn hide_note(app: AppHandle, id: String) -> Result<(), NoteError> {
+    visibility::set_visible(&app, &id, false)
 }

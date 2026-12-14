@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ShortcutsRouteImport } from './routes/shortcuts'
 import { Route as TrashRouteImport } from './routes/trash'
+import { Route as NotesIndexRouteImport } from './routes/notes.index'
 import { Route as NotesNoteIdRouteImport } from './routes/notes.$noteId'
 
 const ShortcutsRoute = ShortcutsRouteImport.update({
@@ -23,6 +24,11 @@ const TrashRoute = TrashRouteImport.update({
   path: '/trash',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotesIndexRoute = NotesIndexRouteImport.update({
+  id: '/notes/',
+  path: '/notes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotesNoteIdRoute = NotesNoteIdRouteImport.update({
   id: '/notes/$noteId',
   path: '/notes/$noteId',
@@ -33,30 +39,34 @@ export interface FileRoutesByFullPath {
   '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
+  '/notes/': typeof NotesIndexRoute
 }
 export interface FileRoutesByTo {
   '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
+  '/notes': typeof NotesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
+  '/notes/': typeof NotesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/shortcuts' | '/trash' | '/notes/$noteId'
+  fullPaths: '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/shortcuts' | '/trash' | '/notes/$noteId'
-  id: '__root__' | '/shortcuts' | '/trash' | '/notes/$noteId'
+  to: '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes'
+  id: '__root__' | '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   ShortcutsRoute: typeof ShortcutsRoute
   TrashRoute: typeof TrashRoute
   NotesNoteIdRoute: typeof NotesNoteIdRoute
+  NotesIndexRoute: typeof NotesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrashRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notes/': {
+      id: '/notes/'
+      path: '/notes'
+      fullPath: '/notes/'
+      preLoaderRoute: typeof NotesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notes/$noteId': {
       id: '/notes/$noteId'
       path: '/notes/$noteId'
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShortcutsRoute: ShortcutsRoute,
   TrashRoute: TrashRoute,
   NotesNoteIdRoute: NotesNoteIdRoute,
+  NotesIndexRoute: NotesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,4 @@
-//! Show or hide every note window at once from the tray.
+//! Show or hide every note window at once from the tray or a shortcut.
 
 use tauri::{AppHandle, Manager, WebviewWindow};
 
@@ -11,29 +11,15 @@ fn note_windows(app: &AppHandle) -> Vec<WebviewWindow> {
         .collect()
 }
 
-/// Hides all windows if any is visible, otherwise shows them all.
-/// Hiding (not closing) keeps editor state and window geometry intact.
+/// Hides all notes if any is visible, otherwise shows them all. The choice is
+/// remembered, so hidden notes stay hidden after a restart.
 pub fn toggle_all(app: &AppHandle) {
-    let any_visible = note_windows(app)
-        .iter()
-        .any(|w| w.is_visible().unwrap_or(false));
-
-    if any_visible {
-        for window in note_windows(app) {
-            let _ = window.hide();
-        }
-    } else {
-        show_all(app);
-    }
+    crate::notes::toggle_all_visible(app);
 }
 
-/// Shows, un-minimizes, and focuses every window.
+/// Shows, un-minimizes, and focuses every note.
 pub fn show_all(app: &AppHandle) {
-    for window in note_windows(app) {
-        let _ = window.unminimize();
-        let _ = window.show();
-        let _ = window.set_focus();
-    }
+    crate::notes::set_all_visible(app, true);
 }
 
 /// Number of note windows (visible or hidden), not counting `excluding`.

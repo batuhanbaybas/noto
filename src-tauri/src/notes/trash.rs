@@ -6,7 +6,7 @@ use super::error::NoteError;
 use super::model::{DeletedNote, is_valid_id};
 use super::service::{lock_error, now_ms};
 use super::trash_repository as repo;
-use super::window_state;
+use super::visibility;
 use crate::db::Database;
 use crate::windows;
 
@@ -55,7 +55,8 @@ pub fn restore_and_open(app: &AppHandle, id: &str) -> Result<(), NoteError> {
         return Err(NoteError::NotFound(id.to_owned()));
     }
     let _ = app.emit(TRASH_CHANGED, ());
-    window_state::open_saved(app, id)?;
+    // A restored note always comes back visible, even if it was hidden when deleted.
+    visibility::show(app, id)?;
     Ok(())
 }
 

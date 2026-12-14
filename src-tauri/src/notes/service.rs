@@ -28,7 +28,12 @@ pub fn create_and_open(app: &AppHandle) -> Result<Note, NoteError> {
         let conn = db.connection().lock().map_err(|_| lock_error())?;
         repository::create(&conn, now_ms())?
     };
-    windows::note::open(app, &note.id, false, None)?;
+    let options = windows::note::OpenOptions {
+        always_on_top: false,
+        geometry: None,
+        visible: true,
+    };
+    windows::note::open(app, &note.id, &options)?;
     Ok(note)
 }
 

@@ -17,3 +17,18 @@ export type Note = z.infer<typeof noteSchema>;
 
 /** Route params of `/notes/$noteId`. */
 export const noteParamsSchema = z.object({ noteId: noteIdSchema });
+
+/** A note as shown in "All Notes". */
+export const noteSummarySchema = z.object({
+  id: noteIdSchema,
+  title: z.string(),
+  preview: z.string(),
+  color: z.enum(NOTE_COLORS),
+  updatedAt: z.number().int(),
+  /** False while the note's window is hidden. */
+  visible: z.boolean(),
+});
+
+export type NoteSummary = z.infer<typeof noteSummarySchema>;
+
+export const noteSummariesSchema = z.array(noteSummarySchema);

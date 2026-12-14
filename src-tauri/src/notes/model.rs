@@ -96,8 +96,46 @@ pub fn preview_of(content: &str) -> String {
     preview
 }
 
-/// Case-insensitive match of `query` against a note's text (Unicode aware).
+/// Lowercases for searching. Plain `to_lowercase` turns `İ` into `i` plus a
+/// combining dot, so "LİSTE" would never match "liste"; the dot is dropped and
+/// the dotless `ı` is treated as `i` so Turkish text matches either spelling.
+fn fold(text: &str) -> String {
+    text.to_lowercase()
+        .chars()
+        .filter(|c| *c != '\u{307}')
+        .map(|c| if c == 'ı' { 'i' } else { c })
+        .collect()
+}
+
+/// Case-insensitive, Unicode-aware match of `query` against a note's text.
 pub fn matches_query(content: &str, query: &str) -> bool {
     let query = query.trim();
-    query.is_empty() || content.to_lowercase().contains(&query.to_lowercase())
+    query.is_empty() || fold(content).contains(&fold(query))
+}
+
+/// A note as listed in "All Notes".
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteSummary {
+    pub id: String,
+    pub title: String,
+    pub preview: String,
+    pub color: String,
+    /// Unix epoch milliseconds (UTC).
+    pub updated_at: i64,
+    /// False while the note's window is hidden.
+    pub visible: bool,
+}
+
+impl NoteSummary {
+    pub fn new(note: Note, visible: bool) -> Self {
+        Self {
+            title: title_of(&note.content),
+            preview: preview_of(&note.content),
+            id: note.id,
+            color: note.color,
+            updated_at: note.updated_at,
+            visible,
+        }
+    }
 }

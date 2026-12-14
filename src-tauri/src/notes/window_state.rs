@@ -8,7 +8,7 @@ use super::service::{lock_error, now_ms};
 use super::window_state_repository as repo;
 use crate::db::Database;
 use crate::geometry::WindowGeometry;
-use crate::windows::note::{self, NOTES_CHANGED};
+use crate::windows::note::{self, NOTES_CHANGED, OpenOptions};
 
 fn check_id(id: &str) -> Result<(), NoteError> {
     if is_valid_id(id) {
@@ -67,15 +67,25 @@ pub fn save_geometry(
     Ok(repo::save_geometry(&conn, id, geometry, now_ms())?)
 }
 
-/// Opens a note's window with the position, size, and pin state saved for it.
+/// Opens a note's window with the position, size, pin state, and visibility
+/// saved for it. A note the user had hidden is created hidden.
 pub fn open_saved(app: &AppHandle, id: &str) -> Result<(), NoteError> {
     check_id(id)?;
-    let (pinned, geometry) = {
+    let (always_on_top, geometry, visible) = {
         let db = app.state::<Database>();
         let conn = db.connection().lock().map_err(|_| lock_error())?;
-        (repo::always_on_top(&conn, id)?, repo::geometry(&conn, id)?)
+        (
+            repo::always_on_top(&conn, id)?,
+            repo::geometry(&conn, id)?,
+            repo::is_open(&conn, id)?,
+        )
     };
-    note::open(app, id, pinned, geometry.as_ref())?;
+    let options = OpenOptions {
+        always_on_top,
+        geometry: geometry.as_ref(),
+        visible,
+    };
+    note::open(app, id, &options)?;
     Ok(())
 }
 

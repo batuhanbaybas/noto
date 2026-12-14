@@ -6,6 +6,7 @@ import {
   deleteNote,
   setAlwaysOnTop,
   setNoteColor,
+  showNote,
   updateNoteContent,
 } from "../api/notesApi";
 import type { Note } from "../schemas/noteSchema";
@@ -57,6 +58,7 @@ export function useDeleteNote() {
     mutationFn: (id: string) => deleteNote(id),
     onSuccess: (_result, id) => {
       queryClient.removeQueries({ queryKey: noteKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: ["note-list"] });
     },
   });
 }
@@ -71,5 +73,14 @@ export function useSetAlwaysOnTop(id: string) {
       queryClient.setQueryData(noteKeys.alwaysOnTop(id), value),
     onError: () =>
       queryClient.invalidateQueries({ queryKey: noteKeys.alwaysOnTop(id) }),
+  });
+}
+
+export function useShowNote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => showNote(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["note-list"] }),
   });
 }
