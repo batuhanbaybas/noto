@@ -1,0 +1,185 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import {
+  ArrowDownLeft,
+  ArrowDownRight,
+  ArrowUpLeft,
+  ArrowUpRight,
+} from "lucide-react";
+
+import {
+  MAX_OPACITY,
+  MIN_OPACITY,
+  QUICK_ACTIONS,
+  fabQueries,
+  quickActionInfo,
+  useUpdateFabSettings,
+  type Corner,
+  type FabSettings,
+  type QuickAction,
+} from "@/features/fab";
+import { useReorderDrag } from "@/shared/hooks/useReorderDrag";
+import { Button } from "@/shared/ui/atoms";
+import {
+  ColorPicker,
+  SegmentedControl,
+  SliderField,
+  ToggleRow,
+  type SegmentedOption,
+} from "@/shared/ui/molecules";
+
+const CORNERS: readonly SegmentedOption<Corner>[] = [
+  { value: "top_left", label: "Top left", icon: <ArrowUpLeft /> },
+  { value: "top_right", label: "Top right", icon: <ArrowUpRight /> },
+  { value: "bottom_left", label: "Bottom left", icon: <ArrowDownLeft /> },
+  { value: "bottom_right", label: "Bottom right", icon: <ArrowDownRight /> },
+];
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="space-y-3 border-b px-4 py-4">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Moves `item` one place within `list`; returns the list unchanged at an end. */
+function moved<T>(list: readonly T[], item: T, by: -1 | 1): T[] {
+  const from = list.indexOf(item);
+  const to = from + by;
+  if (from < 0 || to < 0 || to >= list.length) return [...list];
+  const next = [...list];
+  next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+/** Everything the user can change about the floating button. */
+export function FabSettingsSection() {
+  const { data: settings } = useSuspenseQuery(fabQueries.settings());
+  const update = useUpdateFabSettings();
+  const save = (patch: Partial<FabSettings>) =>
+    update.mutate({ ...settings, ...patch });
+
+  const drag = useReorderDrag(settings.actions, (actions) => save({ actions }));
+
+  // Switched-on actions in fan order (live while dragging), then the others.
+  const off = QUICK_ACTIONS.map((info) => info.action).filter(
+    (action) => !settings.actions.includes(action),
+  );
+  const enabled = drag.order;
+  const rows: QuickAction[] = [...enabled, ...off];
+  const toggle = (action: QuickAction, on: boolean) =>
+    save({
+      actions: on
+        ? [...settings.actions, action]
+        : settings.actions.filter((entry) => entry !== action),
+    });
+
+  return (
+    <div>
+      <Section title="Corner">
+        <SegmentedControl
+          label="Corner"
+          value={settings.corner}
+          options={CORNERS}
+          onChange={(corner) => save({ corner })}
+        />
+      </Section>
+
+      <Section title="Color">
+        <div className="flex items-center gap-3">
+          <Button
+            size="xs"
+            variant={settings.color === null ? "default" : "outline"}
+            onClick={() => save({ color: null })}
+          >
+            Match theme
+          </Button>
+          <ColorPicker
+            value={settings.color}
+            onChange={(color) => save({ color })}
+          />
+        </div>
+      </Section>
+
+      <Section title="Opacity">
+        <SliderField
+          label="When idle"
+          value={settings.idleOpacity}
+          min={MIN_OPACITY}
+          max={MAX_OPACITY}
+          unit="%"
+          onCommit={(idleOpacity) => save({ idleOpacity })}
+        />
+        <SliderField
+          label="When hovered"
+          value={settings.hoverOpacity}
+          min={MIN_OPACITY}
+          max={MAX_OPACITY}
+          unit="%"
+          onCommit={(hoverOpacity) => save({ hoverOpacity })}
+        />
+      </Section>
+
+      <section className="pt-4">
+        <h2 className="px-4 pb-2 text-sm font-semibold">Menu items</h2>
+        <ul className="border-t">
+          {rows.map((action) => {
+            const { label, Icon } = quickActionInfo(action);
+            const on = enabled.includes(action);
+            const index = enabled.indexOf(action);
+            return (
+              <ToggleRow
+                key={action}
+                icon={<Icon />}
+                label={label}
+                checked={on}
+                rowRef={drag.rowRef(action)}
+                dragging={drag.draggingId === action}
+                onHandlePointerDown={
+                  on ? drag.handleProps(action).onPointerDown : undefined
+                }
+                onToggle={(checked) => toggle(action, checked)}
+                onMoveUp={
+                  on && index > 0
+                    ? () =>
+                        save({ actions: moved(settings.actions, action, -1) })
+                    : undefined
+                }
+                onMoveDown={
+                  on && index < enabled.length - 1
+                    ? () =>
+                        save({ actions: moved(settings.actions, action, 1) })
+                    : undefined
+                }
+              />
+            );
+          })}
+        </ul>
+        {settings.actions.length === 0 ? (
+          <p className="mx-4 mt-3 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+            No items selected: clicking the button creates a new note directly.
+          </p>
+        ) : (
+          <p className="px-4 pt-3 text-xs text-muted-foreground">
+            Drag the handle to reorder. Turn every item off and the button
+            creates a new note with one click.
+          </p>
+        )}
+      </section>
+
+      {update.error ? (
+        <p role="alert" className="px-4 py-3 text-sm text-destructive">
+          {update.error.message}
+        </p>
+      ) : null}
+    </div>
+  );
+}

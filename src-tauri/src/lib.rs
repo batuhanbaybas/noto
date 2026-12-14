@@ -37,7 +37,6 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .on_window_event(|window, event| {
             windows::note::on_window_event(window, event);
-            fab::on_window_event(window, event);
         })
         .invoke_handler(tauri::generate_handler![
             notes::commands::create_note,
@@ -60,7 +59,9 @@ pub fn run() {
             shortcuts::commands::suspend_shortcuts,
             shortcuts::commands::resume_shortcuts,
             fab::commands::fab_set_expanded,
-            fab::commands::fab_run_action
+            fab::commands::fab_run_action,
+            fab::commands::fab_get_settings,
+            fab::commands::fab_update_settings
         ])
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;

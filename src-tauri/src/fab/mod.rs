@@ -8,11 +8,15 @@ mod error;
 mod layout;
 mod placement;
 mod repository;
-mod saver;
+#[cfg(test)]
+mod repository_tests;
+mod settings;
+#[cfg(test)]
+mod settings_tests;
 mod store;
 #[cfg(test)]
 mod tests;
 mod window;
 
 pub use store::is_enabled;
-pub use window::{init, on_window_event, save_position_now, set_enabled};
+pub use window::{init, set_enabled};

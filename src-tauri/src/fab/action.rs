@@ -1,12 +1,12 @@
 //! What the buttons of the fan do. The same actions as the tray menu, so both
 //! entry points stay in step.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
 
 use super::error::FabError;
 
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum QuickAction {
     NewNote,
@@ -14,6 +14,17 @@ pub enum QuickAction {
     ToggleNotes,
     RecentlyDeleted,
     Shortcuts,
+}
+
+impl QuickAction {
+    /// Every action, in the default order of the fan.
+    pub const ALL: [Self; 5] = [
+        Self::NewNote,
+        Self::AllNotes,
+        Self::ToggleNotes,
+        Self::RecentlyDeleted,
+        Self::Shortcuts,
+    ];
 }
 
 pub fn run(app: &AppHandle, action: QuickAction) -> Result<(), FabError> {

@@ -9,12 +9,14 @@ use serde::Serialize;
 pub enum FabError {
     Window(String),
     Database(String),
+    /// The request itself is not acceptable (bad value from the frontend).
+    Invalid(String),
 }
 
 impl fmt::Display for FabError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Window(m) | Self::Database(m) => f.write_str(m),
+            Self::Window(m) | Self::Database(m) | Self::Invalid(m) => f.write_str(m),
         }
     }
 }

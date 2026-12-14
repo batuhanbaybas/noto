@@ -1,4 +1,5 @@
-use super::layout::{Direction, default_rect, direction_for, expanded_rect};
+use super::layout::{Direction, corner_rect, direction_for, expanded_rect};
+use super::settings::Corner;
 use crate::geometry::Rect;
 
 const AREA: Rect = Rect {
@@ -57,7 +58,20 @@ fn the_button_stays_put_when_the_window_grows() {
 }
 
 #[test]
-fn default_position_is_the_bottom_right_corner() {
-    let rect = default_rect(AREA, 64, 24);
-    assert_eq!((rect.x, rect.y), (912, 712));
+fn each_corner_keeps_the_margin_to_its_edges() {
+    let at = |corner| {
+        let r = corner_rect(AREA, 64, 24, corner);
+        (r.x, r.y)
+    };
+    assert_eq!(at(Corner::TopLeft), (24, 24));
+    assert_eq!(at(Corner::TopRight), (912, 24));
+    assert_eq!(at(Corner::BottomLeft), (24, 712));
+    assert_eq!(at(Corner::BottomRight), (912, 712));
+}
+
+#[test]
+fn the_fan_always_opens_toward_the_middle_from_a_corner() {
+    let dir = |corner| direction_for(corner_rect(AREA, 64, 24, corner), AREA);
+    assert_eq!(dir(Corner::TopLeft), Direction { dx: 1, dy: 1 });
+    assert_eq!(dir(Corner::BottomRight), Direction { dx: -1, dy: -1 });
 }

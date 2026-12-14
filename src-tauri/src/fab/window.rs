@@ -7,30 +7,29 @@
 use std::sync::Mutex;
 
 use tauri::{
-    AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder, Window,
-    WindowEvent,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder,
 };
 
 use super::error::FabError;
 use super::layout::{self, COLLAPSED, Direction, EXPANDED};
 use super::placement::place;
-use super::repository::{self as repo, Position};
-use super::saver;
-use super::store::with_db;
+use super::repository as repo;
+use super::store::{load_settings, with_db};
 use crate::geometry::Rect;
-use crate::windows::placement::{self, work_area};
+use crate::windows::placement::work_area;
 
 pub const LABEL: &str = "fab";
+/// Sent to the button's window when its settings changed.
+pub const SETTINGS_EVENT: &str = "fab-settings-changed";
 
 /// `Some(closed rectangle)` while the window is open (grown).
 #[derive(Default)]
 struct Runtime(Mutex<Option<Rect>>);
 
-/// Starts the position saver and shows the button unless the user turned it off.
+/// Shows the button unless the user turned it off.
 pub fn init(app: &AppHandle) {
     app.manage(Runtime::default());
-    saver::start(app);
-    match with_db(app, repo::load) {
+    match with_db(app, |conn| Ok(repo::load(conn)?)) {
         Ok(saved) if saved.enabled => {
             if let Err(err) = open(app) {
                 eprintln!("failed to show the floating button: {err}");
@@ -46,7 +45,7 @@ pub fn open(app: &AppHandle) -> Result<(), FabError> {
     if let Some(window) = app.get_webview_window(LABEL) {
         return Ok(window.show()?);
     }
-    let saved = with_db(app, repo::load)?.position;
+    let corner = load_settings(app)?.corner;
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("fab".into()))
         .title("noto")
         .inner_size(COLLAPSED, COLLAPSED)
@@ -61,13 +60,13 @@ pub fn open(app: &AppHandle) -> Result<(), FabError> {
         .visible_on_all_workspaces(true)
         .visible(false)
         .build()?;
-    place(app, &window, saved.as_ref())?;
+    place(app, &window, corner)?;
     Ok(window.show()?)
 }
 
 /// Turns the button on or off and remembers the choice.
 pub fn set_enabled(app: &AppHandle, enabled: bool) -> Result<(), FabError> {
-    with_db(app, |conn| repo::set_enabled(conn, enabled))?;
+    with_db(app, |conn| Ok(repo::set_enabled(conn, enabled)?))?;
     if enabled {
         return open(app);
     }
@@ -119,35 +118,21 @@ pub fn set_expanded(app: &AppHandle, expanded: bool) -> Result<Direction, FabErr
     Ok(direction)
 }
 
-/// Writes the current position (only while closed, when it is meaningful).
-pub fn save_position_now(app: &AppHandle) {
+/// Moves the button to its saved corner and tells it to reload its look. Called
+/// after the user changed a setting. The settings window takes focus, which
+/// closes the fan, so the button is normally closed here; if it is not, the
+/// corner is left alone rather than fighting the open fan.
+pub fn apply_settings(app: &AppHandle) -> Result<(), FabError> {
     let Some(window) = app.get_webview_window(LABEL) else {
-        return;
+        return Ok(());
     };
-    if app
+    let is_open = app
         .state::<Runtime>()
         .0
         .lock()
-        .map_or(true, |c| c.is_some())
-    {
-        return;
+        .map_or(true, |closed| closed.is_some());
+    if !is_open {
+        place(app, &window, load_settings(app)?.corner)?;
     }
-    let Some(saved) = placement::capture(&window) else {
-        return;
-    };
-    let position = Position {
-        monitor_name: saved.monitor_name,
-        x: saved.ratios.x,
-        y: saved.ratios.y,
-    };
-    if let Err(err) = with_db(app, |conn| repo::save_position(conn, &position)) {
-        eprintln!("failed to save the floating button position: {err}");
-    }
-}
-
-/// Window event hook: remember where the user drags the button.
-pub fn on_window_event(window: &Window, event: &WindowEvent) {
-    if window.label() == LABEL && matches!(event, WindowEvent::Moved(_)) {
-        saver::moved(window.app_handle());
-    }
+    Ok(window.emit(SETTINGS_EVENT, ())?)
 }

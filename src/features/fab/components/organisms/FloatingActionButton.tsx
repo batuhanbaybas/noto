@@ -1,49 +1,35 @@
-import {
-  Eye,
-  FilePlus,
-  Keyboard,
-  List,
-  Plus,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import { useTheme } from "@/features/settings";
+import { NOTE_TEXT } from "@/shared/lib/noteColorClasses";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/atoms";
 import { RadialMenu, type RadialMenuItem } from "@/shared/ui/molecules";
 
-import { startFabDrag } from "../../api/fabApi";
-import { useDragOrClick } from "../../hooks/useDragOrClick";
 import { useFab } from "../../hooks/useFab";
+import { useFabSettingsSync } from "../../hooks/useFabSettingsSync";
 import { ANCHOR, EXPANDED_SIZE, FAN_RADIUS } from "../../lib/fabLayout";
-import { quickActionSchema, type QuickAction } from "../../schemas/fabSchema";
-
-const ACTIONS: readonly {
-  action: QuickAction;
-  label: string;
-  Icon: LucideIcon;
-}[] = [
-  { action: "new_note", label: "New note", Icon: FilePlus },
-  { action: "all_notes", label: "All notes", Icon: List },
-  { action: "toggle_notes", label: "Show / hide notes", Icon: Eye },
-  { action: "recently_deleted", label: "Recently deleted", Icon: Trash2 },
-  { action: "shortcuts", label: "Keyboard shortcuts", Icon: Keyboard },
-];
-
-const ITEMS: readonly RadialMenuItem[] = ACTIONS.map(
-  ({ action, label, Icon }) => ({ id: action, label, icon: <Icon /> }),
-);
+import { quickActionInfo } from "../../lib/quickActions";
+import { fabQueries } from "../../queries/fabQueries";
+import { quickActionSchema } from "../../schemas/fabSchema";
 
 /**
- * The floating "+" button. Click it to fan out the main actions; drag it to
- * move it anywhere on any screen. Its window is tiny while closed so it never
- * covers the apps underneath.
+ * The floating "+" button. Click it to fan out the actions the user chose. It
+ * sits in the corner picked in Settings, and its window is tiny while closed
+ * so it never covers the apps underneath.
  */
 export function FloatingActionButton() {
   useTheme();
+  useFabSettingsSync();
+  const { data: settings } = useSuspenseQuery(fabQueries.settings());
   const { expanded, open, direction, failed, toggle, run } = useFab();
-  const drag = useDragOrClick(() => void startFabDrag(), !expanded);
+
+  const items: RadialMenuItem[] = settings.actions.map((action) => {
+    const { label, Icon } = quickActionInfo(action);
+    return { id: action, label, icon: <Icon /> };
+  });
 
   // Centre of the button inside the window. The window grows away from it.
   const far = EXPANDED_SIZE - ANCHOR;
@@ -54,16 +40,25 @@ export function FloatingActionButton() {
       }
     : { x: ANCHOR, y: ANCHOR };
 
+  // No items chosen: the button is a one-click "new note".
+  const direct = settings.actions.length === 0;
+
+  const look = {
+    "--fab-idle": settings.idleOpacity / 100,
+    "--fab-hover": settings.hoverOpacity / 100,
+  } as CSSProperties;
+
   return (
     <div
+      style={look}
       className={cn(
-        "relative h-screen w-screen select-none transition-opacity duration-200 hover:opacity-100",
-        expanded ? "opacity-100" : "opacity-40",
+        "relative h-screen w-screen select-none transition-opacity duration-200 hover:opacity-(--fab-hover)",
+        expanded ? "opacity-100" : "opacity-(--fab-idle)",
       )}
     >
       <div className="absolute" style={{ left: centre.x, top: centre.y }}>
         <RadialMenu
-          items={ITEMS}
+          items={items}
           open={open}
           direction={direction}
           radius={FAN_RADIUS}
@@ -73,15 +68,30 @@ export function FloatingActionButton() {
           }}
         />
         <Button
-          aria-label={open ? "Close quick actions" : "Open quick actions"}
-          aria-expanded={open}
-          title={failed ? "Something went wrong" : "Quick actions"}
-          onPointerDown={drag.onPointerDown}
-          onPointerMove={drag.onPointerMove}
-          onClick={drag.guardClick(toggle)}
+          aria-label={
+            direct
+              ? "New note"
+              : open
+                ? "Close quick actions"
+                : "Open quick actions"
+          }
+          aria-expanded={direct ? undefined : open}
+          title={
+            failed
+              ? "Something went wrong"
+              : direct
+                ? "New note"
+                : "Quick actions"
+          }
+          onClick={direct ? () => void run("new_note") : toggle}
+          style={
+            settings.color
+              ? { backgroundColor: `var(--note-${settings.color})` }
+              : undefined
+          }
           className={cn(
-            "absolute -top-6 -left-6 size-12 rounded-full shadow-xl",
-            expanded ? "cursor-pointer" : "cursor-grab",
+            "absolute -top-6 -left-6 size-12 cursor-pointer rounded-full shadow-xl",
+            settings.color && NOTE_TEXT[settings.color],
           )}
         >
           <Plus

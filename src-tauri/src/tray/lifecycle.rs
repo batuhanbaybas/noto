@@ -22,7 +22,6 @@ pub fn handle_run_event(app: &AppHandle, event: RunEvent) {
             // Quitting: write the last window positions before they are lost.
             Some(_) => {
                 crate::notes::save_open_windows_now(app);
-                crate::fab::save_position_now(app);
             }
         }
     }

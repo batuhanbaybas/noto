@@ -127,6 +127,23 @@ pub(super) const MIGRATIONS: &[&str] = &[
         y            REAL CHECK (y BETWEEN 0 AND 1)
     ) STRICT;
     "#,
+    // v7: floating button settings, chosen by the user. The button now sits in
+    // a chosen corner, so `monitor_name`, `x` and `y` are no longer used (they
+    // stay because SQLite cannot drop columns that have CHECK constraints).
+    // A NULL color means "follow the app theme"; otherwise it is a `note_colors`
+    // key, checked by the app. Opacity is a percentage. `actions` is a JSON
+    // array of the fan's items, in display order.
+    r#"
+    ALTER TABLE fab_state ADD COLUMN corner TEXT NOT NULL DEFAULT 'bottom_right'
+        CHECK (corner IN ('top_left', 'top_right', 'bottom_left', 'bottom_right'));
+    ALTER TABLE fab_state ADD COLUMN color TEXT;
+    ALTER TABLE fab_state ADD COLUMN idle_opacity INTEGER NOT NULL DEFAULT 40
+        CHECK (idle_opacity BETWEEN 10 AND 100);
+    ALTER TABLE fab_state ADD COLUMN hover_opacity INTEGER NOT NULL DEFAULT 100
+        CHECK (hover_opacity BETWEEN 10 AND 100);
+    ALTER TABLE fab_state ADD COLUMN actions TEXT NOT NULL DEFAULT
+        '["new_note","all_notes","toggle_notes","recently_deleted","shortcuts"]';
+    "#,
 ];
 
 /// Schema version this build of the app expects.

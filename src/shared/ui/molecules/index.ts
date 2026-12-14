@@ -10,3 +10,5 @@ export { RichTextEditor } from "./RichTextEditor";
 export { SearchField } from "./SearchField";
 export { SegmentedControl, type SegmentedOption } from "./SegmentedControl";
 export { ShortcutField } from "./ShortcutField";
+export { SliderField } from "./SliderField";
+export { ToggleRow } from "./ToggleRow";

@@ -1,11 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 import { toCommandError } from "@/shared/lib/commandError";
 
 import {
   directionSchema,
+  fabSettingsSchema,
   type Direction,
+  type FabSettings,
   type QuickAction,
 } from "../schemas/fabSchema";
 
@@ -28,9 +31,30 @@ export async function runQuickAction(action: QuickAction): Promise<void> {
   }
 }
 
-/** Lets the user drag the button by handing the mouse to the OS. */
-export function startFabDrag(): Promise<void> {
-  return getCurrentWindow().startDragging();
+export async function getFabSettings(): Promise<FabSettings> {
+  try {
+    return fabSettingsSchema.parse(await invoke("fab_get_settings"));
+  } catch (reason) {
+    throw toCommandError(reason);
+  }
+}
+
+/** Saves the settings and resolves to what was saved. */
+export async function updateFabSettings(
+  settings: FabSettings,
+): Promise<FabSettings> {
+  try {
+    return fabSettingsSchema.parse(
+      await invoke("fab_update_settings", { settings }),
+    );
+  } catch (reason) {
+    throw toCommandError(reason);
+  }
+}
+
+/** Calls `handler` whenever the settings change (the event is sent by Rust). */
+export function onFabSettingsChanged(handler: () => void): Promise<() => void> {
+  return listen("fab-settings-changed", handler);
 }
 
 /** Calls `handler` when the button's window loses focus (user clicked away). */

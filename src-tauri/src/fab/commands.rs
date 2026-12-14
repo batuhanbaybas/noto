@@ -5,7 +5,9 @@ use tauri::AppHandle;
 use super::action::{self, QuickAction};
 use super::error::FabError;
 use super::layout::Direction;
-use super::window;
+use super::settings::FabSettings;
+use super::store::{load_settings, with_db};
+use super::{repository, window};
 
 /// Grows or shrinks the button's window; returns which way the fan opens.
 #[tauri::command]
@@ -16,4 +18,17 @@ pub fn fab_set_expanded(app: AppHandle, expanded: bool) -> Result<Direction, Fab
 #[tauri::command]
 pub fn fab_run_action(app: AppHandle, action: QuickAction) -> Result<(), FabError> {
     action::run(&app, action)
+}
+
+#[tauri::command]
+pub fn fab_get_settings(app: AppHandle) -> Result<FabSettings, FabError> {
+    load_settings(&app)
+}
+
+/// Validates and saves the settings, then applies them to the open button.
+#[tauri::command]
+pub fn fab_update_settings(app: AppHandle, settings: FabSettings) -> Result<FabSettings, FabError> {
+    with_db(&app, |conn| repository::save_settings(conn, &settings))?;
+    window::apply_settings(&app)?;
+    Ok(settings)
 }

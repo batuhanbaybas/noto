@@ -6,13 +6,14 @@
 
 use serde::Serialize;
 
+use super::settings::Corner;
 use crate::geometry::Rect;
 
 /// Side of the closed window, in logical pixels.
 pub const COLLAPSED: f64 = 64.0;
 /// Side of the open window. Keep in sync with `features/fab/lib/fabLayout.ts`.
 pub const EXPANDED: f64 = 192.0;
-/// Gap to the screen edge for the default position.
+/// Gap between the button and the screen edge.
 pub const MARGIN: f64 = 24.0;
 
 /// Which way the fan opens: +1 is right/down, -1 is left/up.
@@ -55,11 +56,18 @@ pub fn expanded_rect(closed: Rect, side: u32, direction: Direction) -> Rect {
     }
 }
 
-/// First position: the bottom-right corner of the work area.
-pub fn default_rect(area: Rect, side: u32, margin: u32) -> Rect {
+/// The closed window in `corner` of the work area, `margin` away from the edges.
+pub fn corner_rect(area: Rect, side: u32, margin: u32, corner: Corner) -> Rect {
+    let far = |length: u32| length.saturating_sub(side + margin) as i32;
+    let (left, top) = match corner {
+        Corner::TopLeft => (true, true),
+        Corner::TopRight => (false, true),
+        Corner::BottomLeft => (true, false),
+        Corner::BottomRight => (false, false),
+    };
     Rect {
-        x: area.x + area.width.saturating_sub(side + margin) as i32,
-        y: area.y + area.height.saturating_sub(side + margin) as i32,
+        x: area.x + if left { margin as i32 } else { far(area.width) },
+        y: area.y + if top { margin as i32 } else { far(area.height) },
         width: side,
         height: side,
     }
