@@ -31,6 +31,15 @@ export async function runQuickAction(action: QuickAction): Promise<void> {
   }
 }
 
+/** Tucks the button away for a short while; it comes back by itself. */
+export async function hideFab(): Promise<void> {
+  try {
+    await invoke("fab_hide");
+  } catch (reason) {
+    throw toCommandError(reason);
+  }
+}
+
 export async function getFabSettings(): Promise<FabSettings> {
   try {
     return fabSettingsSchema.parse(await invoke("fab_get_settings"));

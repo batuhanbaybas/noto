@@ -24,7 +24,7 @@ export function FloatingActionButton() {
   useTheme();
   useFabSettingsSync();
   const { data: settings } = useSuspenseQuery(fabQueries.settings());
-  const { expanded, open, direction, failed, toggle, run } = useFab();
+  const { expanded, open, direction, failed, toggle, run, hide } = useFab();
 
   const items: RadialMenuItem[] = settings.actions.map((action) => {
     const { label, Icon } = quickActionInfo(action);
@@ -79,10 +79,12 @@ export function FloatingActionButton() {
           title={
             failed
               ? "Something went wrong"
-              : direct
-                ? "New note"
-                : "Quick actions"
+              : `${direct ? "New note" : "Quick actions"} (right-click to hide for a minute)`
           }
+          onContextMenu={(event) => {
+            event.preventDefault();
+            void hide();
+          }}
           onClick={direct ? () => void run("new_note") : toggle}
           style={
             settings.color

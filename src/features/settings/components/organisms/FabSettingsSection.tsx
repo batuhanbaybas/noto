@@ -143,6 +143,7 @@ export function FabSettingsSection() {
                 checked={on}
                 rowRef={drag.rowRef(action)}
                 dragging={drag.draggingId === action}
+                style={drag.rowStyle(action)}
                 onHandlePointerDown={
                   on ? drag.handleProps(action).onPointerDown : undefined
                 }

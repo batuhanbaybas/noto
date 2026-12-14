@@ -60,6 +60,7 @@ pub fn run() {
             shortcuts::commands::resume_shortcuts,
             fab::commands::fab_set_expanded,
             fab::commands::fab_run_action,
+            fab::commands::fab_hide,
             fab::commands::fab_get_settings,
             fab::commands::fab_update_settings
         ])

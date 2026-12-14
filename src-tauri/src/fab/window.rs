@@ -29,6 +29,7 @@ struct Runtime(Mutex<Option<Rect>>);
 /// Shows the button unless the user turned it off.
 pub fn init(app: &AppHandle) {
     app.manage(Runtime::default());
+    app.manage(super::snooze::Snooze::default());
     match with_db(app, |conn| Ok(repo::load(conn)?)) {
         Ok(saved) if saved.enabled => {
             if let Err(err) = open(app) {

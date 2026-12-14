@@ -31,5 +31,10 @@ fn run(app: &AppHandle, action: Action) {
         }
         Action::ToggleNotes => crate::tray::toggle_all_notes(app),
         Action::AlwaysOnTop => crate::notes::toggle_all_always_on_top(app),
+        Action::ToggleFab => {
+            if let Err(err) = crate::fab::toggle_hidden(app) {
+                eprintln!("failed to toggle the floating button: {err}");
+            }
+        }
     }
 }

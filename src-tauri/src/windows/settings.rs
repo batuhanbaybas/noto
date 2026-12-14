@@ -8,8 +8,8 @@ const WINDOW: UtilityWindow = UtilityWindow {
     label: "settings",
     route: "settings",
     title: "Settings",
-    size: (680.0, 640.0),
-    min_size: (520.0, 420.0),
+    size: (760.0, 760.0),
+    min_size: (560.0, 480.0),
 };
 
 pub fn open(app: &AppHandle) -> tauri::Result<()> {

@@ -1,4 +1,4 @@
-import type { PointerEvent, ReactNode, Ref } from "react";
+import type { CSSProperties, PointerEvent, ReactNode, Ref } from "react";
 import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
@@ -15,6 +15,8 @@ interface ToggleRowProps {
   /** Present on rows that can be dragged; spread onto the grip. */
   onHandlePointerDown?: (event: PointerEvent) => void;
   dragging?: boolean;
+  /** Position while another row or this one is being dragged. */
+  style?: CSSProperties;
   /** Keyboard alternative to dragging. Undefined disables the button. */
   onMoveUp?: () => void;
   onMoveDown?: () => void;
@@ -29,28 +31,32 @@ export function ToggleRow({
   rowRef,
   onHandlePointerDown,
   dragging = false,
+  style,
   onMoveUp,
   onMoveDown,
 }: ToggleRowProps) {
   return (
     <li
       ref={rowRef}
+      style={style}
       className={cn(
-        "flex items-center gap-2 border-b bg-background px-4 py-2 transition-shadow",
-        dragging && "relative z-10 shadow-md",
+        "relative flex items-center gap-2 border-b bg-background px-4 py-2",
+        dragging &&
+          "rounded-md border-transparent bg-card shadow-xl ring-2 ring-primary",
       )}
     >
       <span
-        aria-hidden
         onPointerDown={onHandlePointerDown}
+        title={onHandlePointerDown ? "Drag to reorder" : undefined}
         className={cn(
-          "flex size-6 shrink-0 touch-none items-center justify-center text-muted-foreground",
+          "flex h-8 w-7 shrink-0 touch-none items-center justify-center rounded-md text-muted-foreground",
           onHandlePointerDown
-            ? "cursor-grab hover:text-foreground active:cursor-grabbing"
+            ? "cursor-grab hover:bg-muted hover:text-foreground"
             : "opacity-30",
+          dragging && "cursor-grabbing bg-muted text-foreground",
         )}
       >
-        <GripVertical className="size-4" />
+        <GripVertical aria-hidden className="size-4" />
       </span>
       <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-sm">
         <Checkbox

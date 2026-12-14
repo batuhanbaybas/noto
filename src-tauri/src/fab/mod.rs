@@ -13,10 +13,12 @@ mod repository_tests;
 mod settings;
 #[cfg(test)]
 mod settings_tests;
+mod snooze;
 mod store;
 #[cfg(test)]
 mod tests;
 mod window;
 
+pub use snooze::toggle as toggle_hidden;
 pub use store::is_enabled;
 pub use window::{init, set_enabled};

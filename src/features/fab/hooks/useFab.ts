@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { onFabBlur, runQuickAction, setFabExpanded } from "../api/fabApi";
+import {
+  hideFab,
+  onFabBlur,
+  runQuickAction,
+  setFabExpanded,
+} from "../api/fabApi";
 import { FOLD_MS } from "../lib/fabLayout";
 import type { Direction, QuickAction } from "../schemas/fabSchema";
 
@@ -68,6 +73,16 @@ export function useFab() {
     [collapse],
   );
 
+  /** Folds the fan, then hides the button for a while. */
+  const hide = useCallback(async () => {
+    await collapse();
+    try {
+      await hideFab();
+    } catch {
+      setFailed(true);
+    }
+  }, [collapse]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") void collapse();
@@ -80,5 +95,5 @@ export function useFab() {
     };
   }, [collapse]);
 
-  return { expanded, open, direction, failed, toggle, run };
+  return { expanded, open, direction, failed, toggle, run, hide };
 }

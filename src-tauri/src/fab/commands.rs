@@ -6,6 +6,7 @@ use super::action::{self, QuickAction};
 use super::error::FabError;
 use super::layout::Direction;
 use super::settings::FabSettings;
+use super::snooze;
 use super::store::{load_settings, with_db};
 use super::{repository, window};
 
@@ -31,4 +32,10 @@ pub fn fab_update_settings(app: AppHandle, settings: FabSettings) -> Result<FabS
     with_db(&app, |conn| repository::save_settings(conn, &settings))?;
     window::apply_settings(&app)?;
     Ok(settings)
+}
+
+/// Tucks the button away for a short while (it is not turned off).
+#[tauri::command]
+pub fn fab_hide(app: AppHandle) -> Result<(), FabError> {
+    snooze::hide(&app)
 }
