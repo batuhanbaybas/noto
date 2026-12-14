@@ -13,6 +13,9 @@ interface NoteWindowFrameProps {
   toolbarEnd?: ReactNode;
   /** Optional slim status line below the body (e.g. save errors). */
   footer?: ReactNode;
+  /** Plays a short highlight so the user can spot the window. */
+  revealing?: boolean;
+  onRevealEnd?: () => void;
 }
 
 const REVEAL =
@@ -29,11 +32,15 @@ export function NoteWindowFrame({
   toolbarStart,
   toolbarEnd,
   footer,
+  revealing = false,
+  onRevealEnd,
 }: NoteWindowFrameProps) {
   return (
     <div
+      onAnimationEnd={onRevealEnd}
       className={cn(
-        "group/note flex h-screen w-screen flex-col overflow-hidden rounded-2xl ring-1 ring-current/15 ring-inset",
+        revealing && "motion-safe:animate-note-reveal",
+        "group/note flex transition-colors duration-300 h-screen w-screen flex-col overflow-hidden rounded-2xl ring-1 ring-current/15 ring-inset",
         NOTE_BACKGROUND[color],
         NOTE_TEXT[color],
       )}

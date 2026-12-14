@@ -21,7 +21,7 @@ export function ColorSwatch({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "size-4 shrink-0 rounded-full ring-1 ring-current/40 transition-transform outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-current",
+        "size-4 shrink-0 rounded-full ring-1 ring-current/40 transition-all duration-150 outline-none hover:scale-110 motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-current",
         NOTE_BACKGROUND[color],
         selected && "ring-2 ring-current",
         className,

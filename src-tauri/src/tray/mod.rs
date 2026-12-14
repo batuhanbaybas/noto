@@ -9,7 +9,7 @@ mod lifecycle;
 mod menu;
 mod visibility;
 
-use tauri::tray::TrayIconBuilder;
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{App, Listener, Manager};
 
 pub use lifecycle::{configure_app, handle_run_event};
@@ -24,9 +24,20 @@ pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {
 
     let mut builder = TrayIconBuilder::with_id("main")
         .menu(&items.menu)
-        // Left and right click both open the menu on every platform, so users
-        // get one predictable interaction.
-        .show_menu_on_left_click(true)
+        // Left click is the fast path: it creates a note right away, from any
+        // screen. Right click opens the menu on both macOS and Windows.
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+                && let Err(err) = crate::notes::create_and_open(tray.app_handle())
+            {
+                eprintln!("failed to create note: {err}");
+            }
+        })
         .on_menu_event(move |app, event| {
             menu::handle_event(app, event.id.as_ref(), &autostart_item);
         });

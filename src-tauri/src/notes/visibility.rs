@@ -40,6 +40,7 @@ pub fn show(app: &AppHandle, id: &str) -> Result<(), NoteError> {
     persist(app, id, true)?;
     if note::open_note_ids(app).iter().any(|open| open == id) {
         note::set_visible(app, id, true)?;
+        note::reveal(app, id);
         let _ = app.emit(NOTES_CHANGED, "");
         Ok(())
     } else {

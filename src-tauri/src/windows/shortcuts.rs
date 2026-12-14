@@ -8,7 +8,7 @@ const WINDOW: UtilityWindow = UtilityWindow {
     label: "shortcuts",
     route: "shortcuts",
     title: "Keyboard Shortcuts",
-    size: (520.0, 420.0),
+    size: (640.0, 560.0),
     min_size: (420.0, 320.0),
 };
 

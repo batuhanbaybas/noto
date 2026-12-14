@@ -15,7 +15,12 @@ interface ListRowProps {
   badge?: string;
   /** Buttons on the right. */
   actions: ReactNode;
+  /** Position in the list; later rows fade in a little after earlier ones. */
+  index?: number;
 }
+
+const STAGGER_MS = 30;
+const MAX_STAGGER_STEPS = 10;
 
 /** One row of a note list: color, text, and actions. */
 export function ListRow({
@@ -25,9 +30,15 @@ export function ListRow({
   meta,
   badge,
   actions,
+  index = 0,
 }: ListRowProps) {
   return (
-    <li className="flex items-center gap-3 border-b px-4 py-3 hover:bg-accent/50">
+    <li
+      style={{
+        animationDelay: `${Math.min(index, MAX_STAGGER_STEPS) * STAGGER_MS}ms`,
+      }}
+      className="flex items-center gap-3 border-b px-4 py-3 transition-colors duration-150 hover:bg-accent/50 motion-safe:animate-in motion-safe:duration-300 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
+    >
       <ColorDot color={color} className="size-4" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">

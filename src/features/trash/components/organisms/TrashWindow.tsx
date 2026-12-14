@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { ThemeToggle } from "@/features/settings";
 import { Button } from "@/shared/ui/atoms";
 import { ConfirmBar, SearchField } from "@/shared/ui/molecules";
 import { ListWindowLayout } from "@/shared/ui/templates";
@@ -49,6 +50,7 @@ export function TrashWindow({ query, onQueryChange }: TrashWindowProps) {
 
   return (
     <ListWindowLayout
+      headerActions={<ThemeToggle />}
       title="Recently Deleted"
       toolbar={
         <SearchField
@@ -108,15 +110,16 @@ export function TrashWindow({ query, onQueryChange }: TrashWindowProps) {
       }
     >
       {notes.length === 0 ? (
-        <p className="px-4 py-12 text-center text-sm text-muted-foreground">
+        <p className="px-4 py-12 text-center text-sm text-muted-foreground motion-safe:animate-in motion-safe:fade-in">
           {searching
             ? "No deleted notes match your search."
             : "No deleted notes."}
         </p>
       ) : (
         <ul>
-          {notes.map((note) => (
+          {notes.map((note, index) => (
             <DeletedNoteRow
+              index={index}
               key={note.id}
               note={note}
               onRestore={(target) => restore.mutate(target.id)}

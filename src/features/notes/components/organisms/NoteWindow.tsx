@@ -9,6 +9,7 @@ import { NoteWindowFrame } from "@/shared/ui/templates";
 
 import { hideNote, openExternalLink } from "../../api/notesApi";
 import { useAlwaysOnTop } from "../../hooks/useAlwaysOnTop";
+import { useReveal } from "../../hooks/useReveal";
 import { useNoteDraft } from "../../hooks/useNoteDraft";
 import { useDeleteNote, useUpdateNoteColor } from "../../queries/noteMutations";
 import { noteQueries } from "../../queries/noteQueries";
@@ -26,6 +27,7 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
   const deletion = useDeleteNote();
   const { mutate: changeColor } = useUpdateNoteColor();
   const { pinned, toggle: togglePinned } = useAlwaysOnTop(note.id);
+  const { revealing, onRevealEnd } = useReveal();
 
   // Save pending text first so the trashed note keeps its latest content, and
   // never delete if that save failed.
@@ -37,6 +39,8 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
   return (
     <NoteWindowFrame
       color={note.color}
+      revealing={revealing}
+      onRevealEnd={onRevealEnd}
       toolbarStart={
         <ColorPicker
           value={note.color}

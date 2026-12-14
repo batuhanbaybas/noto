@@ -10,6 +10,8 @@ use tauri::{
 /// Emitted when a note window is created or destroyed. The payload is the
 /// label of the window being destroyed, or an empty string.
 pub const NOTES_CHANGED: &str = "windows:notes-changed";
+/// Sent to one note window so it can play its "here I am" animation.
+pub const NOTE_REVEAL: &str = "note:reveal";
 
 const LABEL_PREFIX: &str = "note-";
 const DEFAULT_SIZE: (f64, f64) = (440.0, 440.0);
@@ -173,4 +175,10 @@ pub fn set_visible(app: &AppHandle, note_id: &str, visible: bool) -> tauri::Resu
 pub fn is_visible(app: &AppHandle, note_id: &str) -> bool {
     app.get_webview_window(&format!("{LABEL_PREFIX}{note_id}"))
         .is_some_and(|w| w.is_visible().unwrap_or(false))
+}
+
+/// Asks a note window to briefly highlight itself so the user can spot it.
+pub fn reveal(app: &AppHandle, note_id: &str) {
+    let label = format!("{LABEL_PREFIX}{note_id}");
+    let _ = app.emit_to(label, NOTE_REVEAL, ());
 }

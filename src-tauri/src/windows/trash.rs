@@ -8,7 +8,7 @@ const WINDOW: UtilityWindow = UtilityWindow {
     label: "trash",
     route: "trash",
     title: "Recently Deleted",
-    size: (480.0, 600.0),
+    size: (620.0, 720.0),
     min_size: (360.0, 360.0),
 };
 

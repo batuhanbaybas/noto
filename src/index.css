@@ -135,11 +135,26 @@
 .note-editor li > * + * {
   margin-top: 0.25rem;
 }
-.note-editor h1 { font-size: 1.25rem; font-weight: 700; }
-.note-editor h2 { font-size: 1.125rem; font-weight: 700; }
-.note-editor h3 { font-size: 1rem; font-weight: 600; }
-.note-editor ul { list-style: disc; padding-left: 1.25rem; }
-.note-editor ol { list-style: decimal; padding-left: 1.25rem; }
+.note-editor h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.note-editor h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.note-editor h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.note-editor ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.note-editor ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
 .note-editor blockquote {
   border-left: 2px solid color-mix(in oklab, currentColor 30%, transparent);
   padding-left: 0.75rem;
@@ -158,16 +173,58 @@
   background: color-mix(in oklab, currentColor 12%, transparent);
   padding: 0.5rem;
 }
-.note-editor pre code { background: transparent; padding: 0; }
-.note-editor a { text-decoration: underline; text-underline-offset: 2px; cursor: text; }
-.note-editor hr { border-color: color-mix(in oklab, currentColor 20%, transparent); }
-.note-editor ul[data-type="taskList"] { list-style: none; padding-left: 0; }
-.note-editor li[data-type="taskItem"] { display: flex; gap: 0.5rem; }
-.note-editor li[data-type="taskItem"] > label { margin-top: 0.2rem; user-select: none; }
+.note-editor pre code {
+  background: transparent;
+  padding: 0;
+}
+.note-editor a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: text;
+}
+.note-editor hr {
+  border-color: color-mix(in oklab, currentColor 20%, transparent);
+}
+.note-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+.note-editor li[data-type="taskItem"] {
+  display: flex;
+  gap: 0.5rem;
+}
+.note-editor li[data-type="taskItem"] > label {
+  margin-top: 0.2rem;
+  user-select: none;
+}
 .note-editor p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
   height: 0;
   opacity: 0.4;
   pointer-events: none;
+}
+
+/* "Here I am": a short pop plus a ring that fades out, played by note windows
+   when they open or are shown from All Notes. The window is exactly the size
+   of the note, so the effect stays inside it (no scaling above 1). */
+@theme inline {
+  --animate-note-reveal: note-reveal 700ms ease-out;
+  @keyframes note-reveal {
+    0% {
+      transform: scale(0.93);
+      opacity: 0.4;
+      box-shadow: inset 0 0 0 4px currentColor;
+    }
+    55% {
+      transform: scale(1);
+      opacity: 1;
+      box-shadow: inset 0 0 0 4px currentColor;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+      box-shadow: inset 0 0 0 0 transparent;
+    }
+  }
 }

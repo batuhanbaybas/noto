@@ -1,3 +1,4 @@
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -111,4 +112,9 @@ export async function onNoteWindowsChanged(
   handler: () => void,
 ): Promise<() => void> {
   return listen("windows:notes-changed", handler);
+}
+
+/** Fires in a note window when it should highlight itself (e.g. after "Show"). */
+export async function onNoteReveal(handler: () => void): Promise<() => void> {
+  return getCurrentWebviewWindow().listen("note:reveal", handler);
 }

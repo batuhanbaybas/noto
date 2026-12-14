@@ -26,7 +26,7 @@ export function ConfirmBar({
     <div
       role="alertdialog"
       aria-label={message}
-      className="flex shrink-0 items-center justify-between gap-3 bg-current/10 px-3 py-2 text-sm"
+      className="flex shrink-0 items-center justify-between gap-3 bg-current/10 px-3 py-2 text-sm motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in motion-safe:slide-in-from-bottom-2"
       onKeyDown={(event) => {
         if (event.key === "Escape") onCancel();
       }}

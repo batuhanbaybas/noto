@@ -8,12 +8,14 @@ import type { DeletedNote } from "../../schemas/deletedNoteSchema";
 
 interface DeletedNoteRowProps {
   note: DeletedNote;
+  index: number;
   onRestore: (note: DeletedNote) => void;
   onDeleteForever: (note: DeletedNote) => void;
 }
 
 export function DeletedNoteRow({
   note,
+  index,
   onRestore,
   onDeleteForever,
 }: DeletedNoteRowProps) {
@@ -21,6 +23,7 @@ export function DeletedNoteRow({
 
   return (
     <ListRow
+      index={index}
       color={note.color}
       title={note.title}
       preview={note.preview}

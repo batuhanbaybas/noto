@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
+import { ThemeToggle } from "@/features/settings";
 import { ListWindowLayout } from "@/shared/ui/templates";
 
 import { resumeShortcuts, suspendShortcuts } from "../../api/shortcutsApi";
@@ -44,6 +45,7 @@ export function ShortcutsWindow() {
 
   return (
     <ListWindowLayout
+      headerActions={<ThemeToggle />}
       title="Keyboard Shortcuts"
       footer={
         <p className="shrink-0 border-t px-4 py-2 text-xs text-muted-foreground">

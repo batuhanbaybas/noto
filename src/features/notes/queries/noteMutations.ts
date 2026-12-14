@@ -4,6 +4,7 @@ import type { NoteColor } from "@/shared/lib/noteColors";
 
 import {
   deleteNote,
+  hideNote,
   setAlwaysOnTop,
   setNoteColor,
   showNote,
@@ -81,6 +82,15 @@ export function useShowNote() {
 
   return useMutation({
     mutationFn: (id: string) => showNote(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["note-list"] }),
+  });
+}
+
+export function useHideNote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => hideNote(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["note-list"] }),
   });
 }

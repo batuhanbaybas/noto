@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Eye, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Trash2 } from "lucide-react";
 
+import { ThemeToggle } from "@/features/settings";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { timeAgo } from "@/shared/lib/relativeTime";
 import { Button } from "@/shared/ui/atoms";
@@ -9,7 +10,11 @@ import { ConfirmBar, ListRow, SearchField } from "@/shared/ui/molecules";
 import { ListWindowLayout } from "@/shared/ui/templates";
 
 import { useNoteListSync } from "../../hooks/useNoteListSync";
-import { useDeleteNote, useShowNote } from "../../queries/noteMutations";
+import {
+  useDeleteNote,
+  useHideNote,
+  useShowNote,
+} from "../../queries/noteMutations";
 import { noteQueries } from "../../queries/noteQueries";
 import type { NoteSummary } from "../../schemas/noteSchema";
 
@@ -37,12 +42,14 @@ export function NoteListWindow({ query, onQueryChange }: NoteListWindowProps) {
     placeholderData: keepPreviousData,
   });
   const show = useShowNote();
+  const hide = useHideNote();
   const remove = useDeleteNote();
-  const failed = isError || show.isError || remove.isError;
+  const failed = isError || show.isError || hide.isError || remove.isError;
   const searching = query.trim() !== "";
 
   return (
     <ListWindowLayout
+      headerActions={<ThemeToggle />}
       title="All Notes"
       toolbar={
         <SearchField
@@ -83,16 +90,17 @@ export function NoteListWindow({ query, onQueryChange }: NoteListWindowProps) {
       }
     >
       {notes.length === 0 ? (
-        <p className="px-4 py-12 text-center text-sm text-muted-foreground">
+        <p className="px-4 py-12 text-center text-sm text-muted-foreground motion-safe:animate-in motion-safe:fade-in">
           {searching
             ? "No notes match your search."
             : "No notes yet. Choose New Note in the menu bar."}
         </p>
       ) : (
         <ul>
-          {notes.map((note) => (
+          {notes.map((note, index) => (
             <ListRow
               key={note.id}
+              index={index}
               color={note.color}
               title={note.title}
               preview={note.preview}
@@ -100,14 +108,25 @@ export function NoteListWindow({ query, onQueryChange }: NoteListWindowProps) {
               meta={`Edited ${timeAgo(note.updatedAt)}`}
               actions={
                 <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label={`Show ${note.title}`}
-                    onClick={() => show.mutate(note.id)}
-                  >
-                    <Eye /> Show
-                  </Button>
+                  {note.visible ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Hide ${note.title}`}
+                      onClick={() => hide.mutate(note.id)}
+                    >
+                      <EyeOff /> Hide
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Show ${note.title}`}
+                      onClick={() => show.mutate(note.id)}
+                    >
+                      <Eye /> Show
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon-sm"

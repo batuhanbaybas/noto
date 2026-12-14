@@ -8,7 +8,7 @@ const WINDOW: UtilityWindow = UtilityWindow {
     label: "notes",
     route: "notes",
     title: "All Notes",
-    size: (480.0, 600.0),
+    size: (620.0, 720.0),
     min_size: (360.0, 360.0),
 };
 
