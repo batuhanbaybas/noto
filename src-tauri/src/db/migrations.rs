@@ -1,0 +1,96 @@
+//! Versioned schema migrations tracked with SQLite's `PRAGMA user_version`.
+//!
+//! Rules:
+//! - Never edit a migration that has already shipped; append a new one.
+//! - Each migration runs inside its own transaction together with the
+//!   `user_version` bump, so a failed migration leaves the database untouched.
+
+use rusqlite::{Connection, Transaction};
+
+use super::DbError;
+
+/// Ordered list of migrations. Index `i` upgrades the schema from version `i`
+/// to version `i + 1`.
+const MIGRATIONS: &[&str] = &[
+    // v1: notes, predefined colors, and device-specific window state.
+    r#"
+    -- Predefined note colors. The database stores only the color key; the
+    -- actual color values belong to the frontend theme. New colors are added
+    -- with an INSERT in a later migration (no table rebuild needed).
+    CREATE TABLE note_colors (
+        id         TEXT    PRIMARY KEY NOT NULL,
+        sort_order INTEGER NOT NULL UNIQUE
+    ) STRICT;
+
+    INSERT INTO note_colors (id, sort_order) VALUES
+        ('yellow', 0),
+        ('pink',   1),
+        ('green',  2),
+        ('blue',   3),
+        ('purple', 4),
+        ('orange', 5),
+        ('gray',   6);
+
+    CREATE TABLE notes (
+        id         TEXT    PRIMARY KEY NOT NULL,
+        -- Serialized rich-text document produced by the editor.
+        content    TEXT    NOT NULL DEFAULT '',
+        color      TEXT    NOT NULL DEFAULT 'yellow'
+                           REFERENCES note_colors (id)
+                           ON UPDATE CASCADE ON DELETE RESTRICT,
+        -- Unix epoch milliseconds (UTC).
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+    ) STRICT;
+
+    -- Window geometry is stored as ratios (0.0..=1.0) of the monitor's work
+    -- area instead of pixels, so a note keeps its relative place when the
+    -- resolution, scale factor, or monitor changes. This data is
+    -- device-specific and must never be synced as note content.
+    CREATE TABLE note_windows (
+        note_id       TEXT    PRIMARY KEY NOT NULL
+                              REFERENCES notes (id) ON DELETE CASCADE,
+        -- Monitor the ratios are relative to. NULL or a monitor that is no
+        -- longer connected falls back to the primary monitor.
+        monitor_name  TEXT,
+        x_ratio       REAL    NOT NULL CHECK (x_ratio      >= 0.0 AND x_ratio      <= 1.0),
+        y_ratio       REAL    NOT NULL CHECK (y_ratio      >= 0.0 AND y_ratio      <= 1.0),
+        width_ratio   REAL    NOT NULL CHECK (width_ratio  >  0.0 AND width_ratio  <= 1.0),
+        height_ratio  REAL    NOT NULL CHECK (height_ratio >  0.0 AND height_ratio <= 1.0),
+        always_on_top INTEGER NOT NULL DEFAULT 0 CHECK (always_on_top IN (0, 1)),
+        -- Whether the window should be restored on the next app start.
+        is_open       INTEGER NOT NULL DEFAULT 1 CHECK (is_open IN (0, 1)),
+        updated_at    INTEGER NOT NULL
+    ) STRICT;
+    "#,
+];
+
+/// Schema version this build of the app expects.
+pub const LATEST_VERSION: u32 = MIGRATIONS.len() as u32;
+
+/// Applies all pending migrations. Refuses to touch a database created by a
+/// newer app version so its data is never damaged by an older schema.
+pub fn run(conn: &mut Connection) -> Result<(), DbError> {
+    let current: u32 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
+
+    if current > LATEST_VERSION {
+        return Err(DbError::UnsupportedSchemaVersion {
+            found: current,
+            supported: LATEST_VERSION,
+        });
+    }
+
+    for (index, sql) in MIGRATIONS.iter().enumerate().skip(current as usize) {
+        let tx = conn.transaction()?;
+        apply(&tx, sql, index as u32 + 1)?;
+        tx.commit()?;
+    }
+
+    Ok(())
+}
+
+fn apply(tx: &Transaction<'_>, sql: &str, version: u32) -> Result<(), DbError> {
+    tx.execute_batch(sql)?;
+    tx.pragma_update(None, "user_version", version)?;
+    Ok(())
+}
