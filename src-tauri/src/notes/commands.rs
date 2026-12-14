@@ -3,7 +3,7 @@
 use tauri::AppHandle;
 
 use super::error::NoteError;
-use super::model::Note;
+use super::model::{DeletedNote, Note};
 use super::{service, trash};
 
 #[tauri::command]
@@ -29,4 +29,27 @@ pub fn set_note_color(app: AppHandle, id: String, color: String) -> Result<(), N
 #[tauri::command]
 pub fn delete_note(app: AppHandle, id: String) -> Result<(), NoteError> {
     trash::delete(&app, &id)
+}
+
+#[tauri::command]
+pub fn list_deleted_notes(
+    app: AppHandle,
+    query: Option<String>,
+) -> Result<Vec<DeletedNote>, NoteError> {
+    trash::list_deleted(&app, query.as_deref().unwrap_or(""))
+}
+
+#[tauri::command]
+pub fn restore_note(app: AppHandle, id: String) -> Result<(), NoteError> {
+    trash::restore_and_open(&app, &id)
+}
+
+#[tauri::command]
+pub fn purge_note(app: AppHandle, id: String) -> Result<(), NoteError> {
+    trash::purge(&app, &id)
+}
+
+#[tauri::command]
+pub fn empty_trash(app: AppHandle) -> Result<usize, NoteError> {
+    trash::empty(&app)
 }

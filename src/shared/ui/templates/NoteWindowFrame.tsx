@@ -50,7 +50,9 @@ export function NoteWindowFrame({
         <div className={cn("relative", REVEAL)}>{toolbarStart}</div>
         <div className={cn("relative", REVEAL)}>{toolbarEnd}</div>
       </div>
-      <main className="min-h-0 flex-1 overflow-auto px-4 pt-1 pb-2">{children}</main>
+      <main className="min-h-0 flex-1 overflow-auto px-4 pt-1 pb-2">
+        {children}
+      </main>
       {footer}
     </div>
   );

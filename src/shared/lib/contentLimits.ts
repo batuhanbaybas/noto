@@ -32,7 +32,11 @@ export const ContentLimits = Extension.create<ContentLimitsOptions>({
   name: "contentLimits",
 
   addOptions() {
-    return { maxCharacters: Infinity, maxBlocks: Infinity, onReject: undefined };
+    return {
+      maxCharacters: Infinity,
+      maxBlocks: Infinity,
+      onReject: undefined,
+    };
   },
 
   addProseMirrorPlugins() {

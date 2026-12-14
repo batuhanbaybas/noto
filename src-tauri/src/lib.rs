@@ -30,7 +30,11 @@ pub fn run() {
             notes::commands::get_note,
             notes::commands::update_note,
             notes::commands::set_note_color,
-            notes::commands::delete_note
+            notes::commands::delete_note,
+            notes::commands::list_deleted_notes,
+            notes::commands::restore_note,
+            notes::commands::purge_note,
+            notes::commands::empty_trash
         ])
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;

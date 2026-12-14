@@ -3,22 +3,14 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
 import type { NoteColor } from "@/shared/lib/noteColors";
-import { noteErrorSchema, noteSchema, type Note } from "../schemas/noteSchema";
-
-/** Turns a rejected `invoke` into a readable Error. */
-function toError(reason: unknown): Error {
-  const parsed = noteErrorSchema.safeParse(reason);
-  if (parsed.success) {
-    return new Error(`${parsed.data.kind}: ${parsed.data.message}`);
-  }
-  return reason instanceof Error ? reason : new Error(String(reason));
-}
+import { toCommandError } from "@/shared/lib/commandError";
+import { noteSchema, type Note } from "../schemas/noteSchema";
 
 export async function getNote(id: string): Promise<Note> {
   try {
     return noteSchema.parse(await invoke("get_note", { id }));
   } catch (reason) {
-    throw toError(reason);
+    throw toCommandError(reason);
   }
 }
 
@@ -29,7 +21,7 @@ export async function updateNoteContent(
   try {
     await invoke("update_note", { id, content });
   } catch (reason) {
-    throw toError(reason);
+    throw toCommandError(reason);
   }
 }
 
@@ -45,7 +37,7 @@ export async function setNoteColor(
   try {
     await invoke("set_note_color", { id, color });
   } catch (reason) {
-    throw toError(reason);
+    throw toCommandError(reason);
   }
 }
 
@@ -59,6 +51,6 @@ export async function deleteNote(id: string): Promise<void> {
   try {
     await invoke("delete_note", { id });
   } catch (reason) {
-    throw toError(reason);
+    throw toCommandError(reason);
   }
 }

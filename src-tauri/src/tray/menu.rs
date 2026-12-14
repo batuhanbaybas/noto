@@ -1,13 +1,14 @@
 //! Tray menu construction and click handling.
 
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::{AppHandle, Wry};
 use tauri_plugin_autostart::ManagerExt;
 
-use super::{trash_menu, visibility};
+use super::visibility;
 
 const ID_NEW_NOTE: &str = "new_note";
 const ID_TOGGLE_NOTES: &str = "toggle_notes";
+const ID_TRASH: &str = "trash";
 const ID_AUTOSTART: &str = "autostart";
 const ID_QUIT: &str = "quit";
 
@@ -15,7 +16,6 @@ const ID_QUIT: &str = "quit";
 pub struct TrayMenu {
     pub menu: Menu<Wry>,
     pub autostart: CheckMenuItem<Wry>,
-    pub trash: Submenu<Wry>,
 }
 
 impl TrayMenu {
@@ -38,28 +38,26 @@ impl TrayMenu {
             None::<&str>,
         )?;
         let quit = MenuItem::with_id(app, ID_QUIT, "Quit noto", true, None::<&str>)?;
-        let trash = trash_menu::build(app)?;
+        let trash = MenuItem::with_id(app, ID_TRASH, "Recently Deleted…", true, None::<&str>)?;
         let separator = PredefinedMenuItem::separator(app)?;
         let menu = Menu::with_items(
             app,
             &[&new_note, &toggle, &trash, &autostart, &separator, &quit],
         )?;
-        Ok(Self {
-            menu,
-            autostart,
-            trash,
-        })
+        Ok(Self { menu, autostart })
     }
 }
 
 pub fn handle_event(app: &AppHandle, id: &str, autostart: &CheckMenuItem<Wry>) {
-    if trash_menu::handle_event(app, id) {
-        return;
-    }
     match id {
         ID_NEW_NOTE => {
             if let Err(err) = crate::notes::create_and_open(app) {
                 eprintln!("failed to create note: {err}");
+            }
+        }
+        ID_TRASH => {
+            if let Err(err) = crate::windows::trash::open(app) {
+                eprintln!("failed to open Recently Deleted: {err}");
             }
         }
         ID_TOGGLE_NOTES => visibility::toggle_all(app),

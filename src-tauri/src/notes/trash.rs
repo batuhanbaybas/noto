@@ -14,8 +14,8 @@ pub const TRASH_CHANGED: &str = "notes:trash-changed";
 
 /// Notes stay restorable this long before they are removed for good.
 const RETENTION_MS: i64 = 30 * 24 * 60 * 60 * 1000;
-/// How many deleted notes the tray menu lists.
-const MENU_LIMIT: u32 = 10;
+/// Safety cap on how many deleted notes one listing returns.
+const LIST_LIMIT: usize = 1000;
 
 fn check_id(id: &str) -> Result<(), NoteError> {
     if is_valid_id(id) {
@@ -58,10 +58,37 @@ pub fn restore_and_open(app: &AppHandle, id: &str) -> Result<(), NoteError> {
     Ok(())
 }
 
-pub fn list_deleted(app: &AppHandle) -> Result<Vec<DeletedNote>, NoteError> {
+/// Deleted notes matching `query` (blank matches all), newest first.
+pub fn list_deleted(app: &AppHandle, query: &str) -> Result<Vec<DeletedNote>, NoteError> {
     let db = app.state::<Database>();
     let conn = db.connection().lock().map_err(|_| lock_error())?;
-    Ok(repo::list_deleted(&conn, MENU_LIMIT)?)
+    Ok(repo::list_deleted(&conn, query, RETENTION_MS, LIST_LIMIT)?)
+}
+
+/// Permanently deletes one trashed note.
+pub fn purge(app: &AppHandle, id: &str) -> Result<(), NoteError> {
+    check_id(id)?;
+    let purged = {
+        let db = app.state::<Database>();
+        let conn = db.connection().lock().map_err(|_| lock_error())?;
+        repo::purge_one(&conn, id)?
+    };
+    if !purged {
+        return Err(NoteError::NotFound(id.to_owned()));
+    }
+    let _ = app.emit(TRASH_CHANGED, ());
+    Ok(())
+}
+
+/// Permanently deletes every trashed note.
+pub fn empty(app: &AppHandle) -> Result<usize, NoteError> {
+    let count = {
+        let db = app.state::<Database>();
+        let conn = db.connection().lock().map_err(|_| lock_error())?;
+        repo::purge_all(&conn)?
+    };
+    let _ = app.emit(TRASH_CHANGED, ());
+    Ok(count)
 }
 
 /// Removes notes that have been in the trash longer than the retention period.

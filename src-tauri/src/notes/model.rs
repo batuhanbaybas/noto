@@ -35,13 +35,19 @@ pub fn fits_limits(content: &str) -> bool {
     content.chars().count() <= MAX_CONTENT_CHARS
 }
 
-/// A note in "Recently Deleted", reduced to what the menu needs.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A note in "Recently Deleted", reduced to what the trash window needs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DeletedNote {
     pub id: String,
     pub title: String,
+    /// Text after the title line, flattened to one line. May be empty.
+    pub preview: String,
+    pub color: String,
     /// Unix epoch milliseconds (UTC).
     pub deleted_at: i64,
+    /// When the note is removed for good unless restored.
+    pub expires_at: i64,
 }
 
 const TITLE_MAX_CHARS: usize = 32;
@@ -67,4 +73,31 @@ pub fn title_of(content: &str) -> String {
         title.push('…');
     }
     title
+}
+
+const PREVIEW_MAX_CHARS: usize = 120;
+
+/// The note text after its title line, collapsed to a single short line.
+pub fn preview_of(content: &str) -> String {
+    let rest: Vec<&str> = content
+        .lines()
+        .skip_while(|l| l.trim().is_empty())
+        .skip(1)
+        .collect();
+    let flat = rest
+        .join(" ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let mut preview: String = flat.chars().take(PREVIEW_MAX_CHARS).collect();
+    if flat.chars().count() > PREVIEW_MAX_CHARS {
+        preview.push('…');
+    }
+    preview
+}
+
+/// Case-insensitive match of `query` against a note's text (Unicode aware).
+pub fn matches_query(content: &str, query: &str) -> bool {
+    let query = query.trim();
+    query.is_empty() || content.to_lowercase().contains(&query.to_lowercase())
 }

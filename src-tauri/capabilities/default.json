@@ -1,9 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for note windows",
+  "description": "Capability for note windows and the Recently Deleted window",
   "windows": [
-    "note-*"
+    "note-*",
+    "trash"
   ],
   "permissions": [
     "core:default",

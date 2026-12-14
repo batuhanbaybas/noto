@@ -35,8 +35,8 @@ export function RichTextEditor({
   maxBlocks,
 }: RichTextEditorProps) {
   const [rejected, setRejected] = useState(false);
-  const [characters, setCharacters] = useState(() =>
-    Array.from(initialMarkdown).length,
+  const [characters, setCharacters] = useState(
+    () => Array.from(initialMarkdown).length,
   );
 
   const editor = useEditor({
@@ -69,7 +69,8 @@ export function RichTextEditor({
           if (!href) return false;
           // The webview must never navigate away from the app.
           event.preventDefault();
-          if ((event.metaKey || event.ctrlKey) && onLinkClick) onLinkClick(href);
+          if ((event.metaKey || event.ctrlKey) && onLinkClick)
+            onLinkClick(href);
           return true;
         },
       },

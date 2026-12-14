@@ -17,16 +17,3 @@ export type Note = z.infer<typeof noteSchema>;
 
 /** Route params of `/notes/$noteId`. */
 export const noteParamsSchema = z.object({ noteId: noteIdSchema });
-
-/** Error shape returned by the Rust note commands. */
-export const noteErrorSchema = z.object({
-  kind: z.enum([
-    "invalidId",
-    "notFound",
-    "contentTooLarge",
-    "invalidColor",
-    "database",
-    "window",
-  ]),
-  message: z.string(),
-});

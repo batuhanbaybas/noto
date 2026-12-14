@@ -2,7 +2,7 @@
 
 use rusqlite::{Connection, OptionalExtension};
 
-use super::model::{DeletedNote, title_of};
+use super::model::{DeletedNote, matches_query, preview_of, title_of};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Removal {
@@ -56,20 +56,61 @@ pub fn restore(conn: &Connection, id: &str) -> rusqlite::Result<bool> {
     Ok(changed == 1)
 }
 
-/// Most recently deleted notes first.
-pub fn list_deleted(conn: &Connection, limit: u32) -> rusqlite::Result<Vec<DeletedNote>> {
+/// Deleted notes whose text matches `query` (all of them if it is blank),
+/// most recently deleted first. `retention_ms` fills in `expires_at`.
+pub fn list_deleted(
+    conn: &Connection,
+    query: &str,
+    retention_ms: i64,
+    limit: usize,
+) -> rusqlite::Result<Vec<DeletedNote>> {
     let mut stmt = conn.prepare(
-        "SELECT id, content, deleted_at FROM notes
-         WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT ?1",
+        "SELECT id, content, color, deleted_at FROM notes
+         WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC",
     )?;
-    let rows = stmt.query_map([limit], |row| {
-        Ok(DeletedNote {
-            id: row.get(0)?,
-            title: title_of(&row.get::<_, String>(1)?),
-            deleted_at: row.get(2)?,
-        })
+    let rows = stmt.query_map([], |row| {
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, String>(2)?,
+            row.get::<_, i64>(3)?,
+        ))
     })?;
-    rows.collect()
+
+    let mut notes = Vec::new();
+    for row in rows {
+        let (id, content, color, deleted_at) = row?;
+        // Filtered here, not in SQL: SQLite's lower() only folds ASCII.
+        if !matches_query(&content, query) {
+            continue;
+        }
+        notes.push(DeletedNote {
+            id,
+            title: title_of(&content),
+            preview: preview_of(&content),
+            color,
+            deleted_at,
+            expires_at: deleted_at + retention_ms,
+        });
+        if notes.len() == limit {
+            break;
+        }
+    }
+    Ok(notes)
+}
+
+/// Permanently removes one trashed note. Live notes are never touched.
+pub fn purge_one(conn: &Connection, id: &str) -> rusqlite::Result<bool> {
+    let changed = conn.execute(
+        "DELETE FROM notes WHERE id = ?1 AND deleted_at IS NOT NULL",
+        [id],
+    )?;
+    Ok(changed == 1)
+}
+
+/// Permanently removes every trashed note. Returns how many.
+pub fn purge_all(conn: &Connection) -> rusqlite::Result<usize> {
+    conn.execute("DELETE FROM notes WHERE deleted_at IS NOT NULL", [])
 }
 
 /// Permanently removes notes deleted before `cutoff_ms`. Returns how many.

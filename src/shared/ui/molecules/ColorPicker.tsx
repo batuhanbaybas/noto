@@ -10,7 +10,11 @@ interface ColorPickerProps {
 /** Row of swatches to choose a note color. */
 export function ColorPicker({ value, onChange }: ColorPickerProps) {
   return (
-    <div role="group" aria-label="Note color" className="flex items-center gap-1.5">
+    <div
+      role="group"
+      aria-label="Note color"
+      className="flex items-center gap-1.5"
+    >
       {NOTE_COLORS.map((color) => (
         <ColorSwatch
           key={color}

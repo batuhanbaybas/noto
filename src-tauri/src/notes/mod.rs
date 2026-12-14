@@ -14,4 +14,4 @@ mod tests;
 mod trash_tests;
 
 pub use service::create_and_open;
-pub use trash::{TRASH_CHANGED, list_deleted, purge_expired, restore_and_open};
+pub use trash::purge_expired;
