@@ -107,3 +107,37 @@ fn deleting_note_removes_its_window_state() {
         .unwrap();
     assert_eq!(count, 0);
 }
+
+#[test]
+fn upgrading_from_v1_keeps_notes_and_their_colors() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    conn.pragma_update(None, "foreign_keys", true).unwrap();
+    conn.execute_batch(migrations::MIGRATIONS[0]).unwrap();
+    conn.pragma_update(None, "user_version", 1).unwrap();
+    conn.execute(
+        "INSERT INTO notes (id, content, color, created_at, updated_at)
+         VALUES ('n1', 'hello', 'blue', 1, 1)",
+        [],
+    )
+    .unwrap();
+
+    migrations::run(&mut conn).unwrap();
+
+    let (content, color): (String, String) = conn
+        .query_row(
+            "SELECT content, color FROM notes WHERE id = 'n1'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!((content.as_str(), color.as_str()), ("hello", "blue"));
+
+    let dark: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM note_colors WHERE id IN ('charcoal','navy','forest','wine')",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(dark, 4);
+}

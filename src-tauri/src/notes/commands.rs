@@ -20,3 +20,8 @@ pub fn get_note(app: AppHandle, id: String) -> Result<Note, NoteError> {
 pub fn update_note(app: AppHandle, id: String, content: String) -> Result<(), NoteError> {
     service::update_content(&app, &id, &content)
 }
+
+#[tauri::command]
+pub fn set_note_color(app: AppHandle, id: String, color: String) -> Result<(), NoteError> {
+    service::update_color(&app, &id, &color)
+}

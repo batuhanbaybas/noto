@@ -7,6 +7,10 @@ export const NOTE_COLORS = [
   "purple",
   "orange",
   "gray",
+  "charcoal",
+  "navy",
+  "forest",
+  "wine",
 ] as const;
 
 export type NoteColor = (typeof NOTE_COLORS)[number];

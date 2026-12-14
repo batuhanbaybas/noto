@@ -4,7 +4,7 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 const LABEL_PREFIX: &str = "note-";
 const DEFAULT_SIZE: (f64, f64) = (360.0, 440.0);
-const MIN_SIZE: (f64, f64) = (160.0, 120.0);
+const MIN_SIZE: (f64, f64) = (220.0, 160.0);
 /// First window position (logical px) and the step used to cascade new ones.
 const CASCADE_ORIGIN: f64 = 120.0;
 const CASCADE_STEP: f64 = 28.0;

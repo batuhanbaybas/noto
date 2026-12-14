@@ -28,7 +28,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             notes::commands::create_note,
             notes::commands::get_note,
-            notes::commands::update_note
+            notes::commands::update_note,
+            notes::commands::set_note_color
         ])
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;

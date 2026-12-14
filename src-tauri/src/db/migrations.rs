@@ -11,7 +11,7 @@ use super::DbError;
 
 /// Ordered list of migrations. Index `i` upgrades the schema from version `i`
 /// to version `i + 1`.
-const MIGRATIONS: &[&str] = &[
+pub(super) const MIGRATIONS: &[&str] = &[
     // v1: notes, predefined colors, and device-specific window state.
     r#"
     -- Predefined note colors. The database stores only the color key; the
@@ -62,6 +62,15 @@ const MIGRATIONS: &[&str] = &[
         is_open       INTEGER NOT NULL DEFAULT 1 CHECK (is_open IN (0, 1)),
         updated_at    INTEGER NOT NULL
     ) STRICT;
+    "#,
+    // v2: dark note colors. The frontend theme pairs each key with a readable
+    // text color, so only the key is stored. Existing notes keep their color.
+    r#"
+    INSERT INTO note_colors (id, sort_order) VALUES
+        ('charcoal', 7),
+        ('navy',     8),
+        ('forest',   9),
+        ('wine',    10);
     "#,
 ];
 

@@ -71,3 +71,20 @@ fn storage_limit_counts_characters_not_bytes() {
     assert!(fits_limits(&"é".repeat(2_000)));
     assert!(!fits_limits(&"é".repeat(2_001)));
 }
+
+#[test]
+fn update_color_changes_color_and_rejects_unknown_ones() {
+    let db = memory_db();
+    let conn = db.connection().lock().unwrap();
+    let note = repository::create(&conn, 1_000).unwrap();
+
+    assert!(repository::update_color(&conn, &note.id, "pink", 2_000).unwrap());
+    let saved = repository::find(&conn, &note.id).unwrap().unwrap();
+    assert_eq!((saved.color.as_str(), saved.updated_at), ("pink", 2_000));
+
+    assert!(repository::update_color(&conn, &note.id, "chartreuse", 3_000).is_err());
+    assert_eq!(
+        repository::find(&conn, &note.id).unwrap().unwrap().color,
+        "pink"
+    );
+}

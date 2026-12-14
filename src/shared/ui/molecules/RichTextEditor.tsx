@@ -5,6 +5,7 @@ import { Markdown } from "@tiptap/markdown";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Placeholder } from "@tiptap/extensions";
 
+import { cn } from "@/shared/lib/utils";
 import { ContentLimits, countCharacters } from "@/shared/lib/contentLimits";
 
 interface RichTextEditorProps {
@@ -81,12 +82,20 @@ export function RichTextEditor({
     onBlur: () => onCommit?.(),
   });
 
+  const nearLimit = characters >= maxCharacters * 0.9;
+
   return (
-    <div className="flex h-full flex-col">
+    <div className="group/editor flex h-full flex-col">
       <EditorContent editor={editor} className="min-h-0 flex-1" />
       <p
         role={rejected ? "alert" : undefined}
-        className={`shrink-0 pt-1 text-right text-xs ${rejected ? "font-medium text-destructive" : "opacity-50"}`}
+        className={cn(
+          "shrink-0 pt-1 text-right text-xs transition-opacity",
+          rejected
+            ? "font-medium text-destructive"
+            : "opacity-0 group-focus-within/editor:opacity-50",
+          nearLimit && !rejected && "opacity-60",
+        )}
       >
         {rejected
           ? `Note is full (${maxCharacters} characters, ${maxBlocks} lines)`

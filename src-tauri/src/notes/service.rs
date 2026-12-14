@@ -59,3 +59,22 @@ pub fn update_content(app: &AppHandle, id: &str, content: &str) -> Result<(), No
         Err(NoteError::NotFound(id.to_owned()))
     }
 }
+
+/// Changes the color of a note. Unknown colors are refused by the database.
+pub fn update_color(app: &AppHandle, id: &str, color: &str) -> Result<(), NoteError> {
+    if !is_valid_id(id) {
+        return Err(NoteError::InvalidId(id.to_owned()));
+    }
+    let db = app.state::<Database>();
+    let conn = db.connection().lock().map_err(|_| lock_error())?;
+    match repository::update_color(&conn, id, color, now_ms()) {
+        Ok(true) => Ok(()),
+        Ok(false) => Err(NoteError::NotFound(id.to_owned())),
+        Err(rusqlite::Error::SqliteFailure(err, _))
+            if err.code == rusqlite::ErrorCode::ConstraintViolation =>
+        {
+            Err(NoteError::InvalidColor(color.to_owned()))
+        }
+        Err(err) => Err(err.into()),
+    }
+}

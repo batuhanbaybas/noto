@@ -8,6 +8,7 @@ pub enum NoteError {
     InvalidId(String),
     NotFound(String),
     ContentTooLarge(String),
+    InvalidColor(String),
     Database(String),
     Window(String),
 }
@@ -30,6 +31,7 @@ impl std::fmt::Display for NoteError {
             Self::InvalidId(m)
             | Self::NotFound(m)
             | Self::ContentTooLarge(m)
+            | Self::InvalidColor(m)
             | Self::Database(m)
             | Self::Window(m) => f.write_str(m),
         }

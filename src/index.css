@@ -89,14 +89,20 @@
 /* Note color palette. Keys match the `note_colors` table; add new colors in a
    DB migration and here, nowhere else. */
 :root {
-  --note-yellow: oklch(0.95 0.12 95);
+  --note-yellow: oklch(0.94 0.13 95);
   --note-pink: oklch(0.9 0.08 355);
   --note-green: oklch(0.92 0.1 150);
   --note-blue: oklch(0.91 0.07 235);
   --note-purple: oklch(0.89 0.08 300);
   --note-orange: oklch(0.91 0.1 60);
   --note-gray: oklch(0.92 0 0);
-  --note-foreground: oklch(0.25 0.02 80);
+  --note-charcoal: oklch(0.3 0.01 270);
+  --note-navy: oklch(0.32 0.07 255);
+  --note-forest: oklch(0.34 0.06 155);
+  --note-wine: oklch(0.34 0.09 10);
+  /* Text on light notes / on dark notes. */
+  --note-ink: oklch(0.25 0.02 80);
+  --note-paper: oklch(0.96 0.01 90);
 }
 
 @theme inline {
@@ -107,14 +113,23 @@
   --color-note-purple: var(--note-purple);
   --color-note-orange: var(--note-orange);
   --color-note-gray: var(--note-gray);
-  --color-note-foreground: var(--note-foreground);
+  --color-note-charcoal: var(--note-charcoal);
+  --color-note-navy: var(--note-navy);
+  --color-note-forest: var(--note-forest);
+  --color-note-wine: var(--note-wine);
+  --color-note-ink: var(--note-ink);
+  --color-note-paper: var(--note-paper);
 }
 
 /* Rich text editor output (Tiptap renders plain elements). */
 .note-editor {
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.55;
   overflow-wrap: anywhere;
+  caret-color: currentColor;
+}
+.note-editor ::selection {
+  background: color-mix(in oklab, currentColor 22%, transparent);
 }
 .note-editor > * + *,
 .note-editor li > * + * {
@@ -132,7 +147,7 @@
 }
 .note-editor code {
   border-radius: 0.25rem;
-  background: rgb(0 0 0 / 0.1);
+  background: color-mix(in oklab, currentColor 12%, transparent);
   padding: 0 0.25rem;
   font-family: ui-monospace, monospace;
   font-size: 0.85em;
@@ -140,7 +155,7 @@
 .note-editor pre {
   overflow: auto;
   border-radius: 0.25rem;
-  background: rgb(0 0 0 / 0.1);
+  background: color-mix(in oklab, currentColor 12%, transparent);
   padding: 0.5rem;
 }
 .note-editor pre code { background: transparent; padding: 0; }

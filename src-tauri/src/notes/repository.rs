@@ -52,3 +52,17 @@ pub fn update_content(
     )?;
     Ok(changed == 1)
 }
+
+/// Sets the note color. The `note_colors` foreign key rejects unknown colors.
+pub fn update_color(
+    conn: &Connection,
+    id: &str,
+    color: &str,
+    now_ms: i64,
+) -> rusqlite::Result<bool> {
+    let changed = conn.execute(
+        "UPDATE notes SET color = ?2, updated_at = ?3 WHERE id = ?1",
+        (id, color, now_ms),
+    )?;
+    Ok(changed == 1)
+}
