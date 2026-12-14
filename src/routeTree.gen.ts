@@ -9,11 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as FabRouteImport } from './routes/fab'
 import { Route as ShortcutsRouteImport } from './routes/shortcuts'
 import { Route as TrashRouteImport } from './routes/trash'
 import { Route as NotesIndexRouteImport } from './routes/notes.index'
 import { Route as NotesNoteIdRouteImport } from './routes/notes.$noteId'
 
+const FabRoute = FabRouteImport.update({
+  id: '/fab',
+  path: '/fab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShortcutsRoute = ShortcutsRouteImport.update({
   id: '/shortcuts',
   path: '/shortcuts',
@@ -36,12 +42,14 @@ const NotesNoteIdRoute = NotesNoteIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/fab': typeof FabRoute
   '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
   '/notes/': typeof NotesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/fab': typeof FabRoute
   '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
@@ -49,6 +57,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/fab': typeof FabRoute
   '/shortcuts': typeof ShortcutsRoute
   '/trash': typeof TrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
@@ -56,13 +65,15 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes/'
+  fullPaths: '/fab' | '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes'
-  id: '__root__' | '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes/'
+  to: '/fab' | '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes'
+  id:
+    '__root__' | '/fab' | '/shortcuts' | '/trash' | '/notes/$noteId' | '/notes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  FabRoute: typeof FabRoute
   ShortcutsRoute: typeof ShortcutsRoute
   TrashRoute: typeof TrashRoute
   NotesNoteIdRoute: typeof NotesNoteIdRoute
@@ -71,6 +82,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/fab': {
+      id: '/fab'
+      path: '/fab'
+      fullPath: '/fab'
+      preLoaderRoute: typeof FabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shortcuts': {
       id: '/shortcuts'
       path: '/shortcuts'
@@ -103,6 +121,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  FabRoute: FabRoute,
   ShortcutsRoute: ShortcutsRoute,
   TrashRoute: TrashRoute,
   NotesNoteIdRoute: NotesNoteIdRoute,

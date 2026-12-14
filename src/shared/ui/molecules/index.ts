@@ -1,6 +1,11 @@
 export { ColorPicker } from "./ColorPicker";
 export { ConfirmBar } from "./ConfirmBar";
 export { ListRow } from "./ListRow";
+export {
+  RadialMenu,
+  type RadialDirection,
+  type RadialMenuItem,
+} from "./RadialMenu";
 export { RichTextEditor } from "./RichTextEditor";
 export { SearchField } from "./SearchField";
 export { SegmentedControl, type SegmentedOption } from "./SegmentedControl";
