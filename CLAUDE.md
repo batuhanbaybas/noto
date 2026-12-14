@@ -54,6 +54,7 @@ The frontend must strictly follow a feature-based architecture.
 - Group code by feature (e.g. `src/features/notes`, `src/features/settings`), not by technical type.
 - Each feature owns its components, hooks, queries, schemas, stores, types, and API calls.
 - Shared, feature-agnostic code lives in `src/shared` (UI primitives, utilities, generic hooks).
+- UI components strictly follow Atomic Design: atoms, molecules, and templates live in `src/shared/ui/{atoms,molecules,organisms,templates}`; features only own data-bound organisms in `src/features/<feature>/components/organisms`; pages are the route files in `src/routes`. Components must never be duplicated — reuse or extend with variants. Details in `.claude/rules/frontend.md`.
 - App-level setup (providers, routing, query client) lives in `src/app`.
 - Features must not import another feature's internal files; expose a public API through the feature's `index.ts`.
 - Do not create global type-based folders such as a top-level `components`, `hooks`, or `services` for feature-specific code.
@@ -105,6 +106,7 @@ The frontend must strictly follow a feature-based architecture.
 - Use TypeScript strict mode.
 - Never use `any` in TypeScript, under any circumstances. Use `unknown` with type narrowing, generics, or Zod-inferred types instead. Do not bypass this with `as any`, `@ts-ignore`, or `@ts-expect-error`.
 - Prefer small, focused, reusable modules.
+- Rust source files must not exceed 200 lines (including tests); split larger files by responsibility according to the architecture. Details in `.claude/rules/rust-backend.md`.
 - Keep components independent of database implementation details.
 - Handle errors explicitly.
 - Avoid unnecessary global state.
