@@ -11,7 +11,7 @@ use crate::geometry::Rect;
 /// Side of the closed window, in logical pixels.
 pub const COLLAPSED: f64 = 64.0;
 /// Side of the open window. Keep in sync with `features/fab/lib/fabLayout.ts`.
-pub const EXPANDED: f64 = 160.0;
+pub const EXPANDED: f64 = 192.0;
 /// Gap to the screen edge for the default position.
 pub const MARGIN: f64 = 24.0;
 

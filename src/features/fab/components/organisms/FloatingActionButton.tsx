@@ -55,7 +55,12 @@ export function FloatingActionButton() {
     : { x: ANCHOR, y: ANCHOR };
 
   return (
-    <div className="relative h-screen w-screen select-none">
+    <div
+      className={cn(
+        "relative h-screen w-screen select-none transition-opacity duration-200 hover:opacity-100",
+        expanded ? "opacity-100" : "opacity-40",
+      )}
+    >
       <div className="absolute" style={{ left: centre.x, top: centre.y }}>
         <RadialMenu
           items={ITEMS}
