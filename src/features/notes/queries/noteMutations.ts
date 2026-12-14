@@ -2,7 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import type { NoteColor } from "@/shared/lib/noteColors";
 
-import { deleteNote, setNoteColor, updateNoteContent } from "../api/notesApi";
+import {
+  deleteNote,
+  setAlwaysOnTop,
+  setNoteColor,
+  updateNoteContent,
+} from "../api/notesApi";
 import type { Note } from "../schemas/noteSchema";
 import { noteKeys } from "./noteQueries";
 
@@ -53,5 +58,18 @@ export function useDeleteNote() {
     onSuccess: (_result, id) => {
       queryClient.removeQueries({ queryKey: noteKeys.detail(id) });
     },
+  });
+}
+
+export function useSetAlwaysOnTop(id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (value: boolean) => setAlwaysOnTop(id, value),
+    // Show the new state at once; the backend event confirms it.
+    onMutate: (value) =>
+      queryClient.setQueryData(noteKeys.alwaysOnTop(id), value),
+    onError: () =>
+      queryClient.invalidateQueries({ queryKey: noteKeys.alwaysOnTop(id) }),
   });
 }

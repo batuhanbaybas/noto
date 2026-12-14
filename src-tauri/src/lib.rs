@@ -35,7 +35,9 @@ pub fn run() {
             notes::commands::list_deleted_notes,
             notes::commands::restore_note,
             notes::commands::purge_note,
-            notes::commands::empty_trash
+            notes::commands::empty_trash,
+            notes::commands::get_note_always_on_top,
+            notes::commands::set_note_always_on_top
         ])
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;

@@ -23,7 +23,7 @@ pub fn is_note_window(label: &str) -> bool {
 
 /// Opens the window for `note_id`, or focuses it if it already exists.
 /// Window labels are unique, so a duplicate can never be created.
-pub fn open(app: &AppHandle, note_id: &str) -> tauri::Result<()> {
+pub fn open(app: &AppHandle, note_id: &str, always_on_top: bool) -> tauri::Result<()> {
     let label = format!("{LABEL_PREFIX}{note_id}");
 
     if let Some(window) = app.get_webview_window(&label) {
@@ -51,6 +51,7 @@ pub fn open(app: &AppHandle, note_id: &str) -> tauri::Result<()> {
     .center()
     // Notes draw their own title area; the frontend provides the drag region.
     .decorations(false)
+    .always_on_top(always_on_top)
     // Transparent window so the rounded corners drawn by the frontend show the
     // desktop behind them instead of the webview's white background.
     // macOS needs `macOSPrivateApi` (tauri.conf.json) + the `macos-private-api` feature.
@@ -81,4 +82,34 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
     if matches!(event, WindowEvent::Destroyed) && is_note_window(window.label()) {
         let _ = window.emit(NOTES_CHANGED, window.label());
     }
+}
+
+/// Applies the always-on-top setting to an open note window, if there is one.
+pub fn set_always_on_top(app: &AppHandle, note_id: &str, value: bool) -> tauri::Result<()> {
+    match app.get_webview_window(&format!("{LABEL_PREFIX}{note_id}")) {
+        Some(window) => window.set_always_on_top(value),
+        None => Ok(()),
+    }
+}
+
+/// Ids of the notes that currently have a window (visible or hidden).
+pub fn open_note_ids(app: &AppHandle) -> Vec<String> {
+    app.webview_windows()
+        .keys()
+        .filter_map(|label| label.strip_prefix(LABEL_PREFIX).map(str::to_owned))
+        .collect()
+}
+
+/// True if at least one note window exists (ignoring `excluding`) and every one
+/// of them is always on top.
+pub fn all_always_on_top(app: &AppHandle, excluding: Option<&str>) -> bool {
+    let windows: Vec<_> = app
+        .webview_windows()
+        .into_iter()
+        .filter(|(label, _)| is_note_window(label) && Some(label.as_str()) != excluding)
+        .collect();
+    !windows.is_empty()
+        && windows
+            .iter()
+            .all(|(_, w)| w.is_always_on_top().unwrap_or(false))
 }

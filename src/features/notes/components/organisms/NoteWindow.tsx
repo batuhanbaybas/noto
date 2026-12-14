@@ -1,13 +1,14 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { useState } from "react";
-import { Trash2, X } from "lucide-react";
+import { Pin, Trash2, X } from "lucide-react";
 
 import { Button } from "@/shared/ui/atoms";
 import { ColorPicker, ConfirmBar, RichTextEditor } from "@/shared/ui/molecules";
 import { NoteWindowFrame } from "@/shared/ui/templates";
 
 import { hideNoteWindow, openExternalLink } from "../../api/notesApi";
+import { useAlwaysOnTop } from "../../hooks/useAlwaysOnTop";
 import { useNoteDraft } from "../../hooks/useNoteDraft";
 import { useDeleteNote, useUpdateNoteColor } from "../../queries/noteMutations";
 import { noteQueries } from "../../queries/noteQueries";
@@ -24,6 +25,7 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const deletion = useDeleteNote();
   const { mutate: changeColor } = useUpdateNoteColor();
+  const { pinned, toggle: togglePinned } = useAlwaysOnTop(note.id);
 
   // Save pending text first so the trashed note keeps its latest content, and
   // never delete if that save failed.
@@ -43,6 +45,19 @@ export function NoteWindow({ noteId }: NoteWindowProps) {
       }
       toolbarEnd={
         <div className="flex items-center gap-0.5">
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="Keep on top"
+            aria-pressed={pinned}
+            title={
+              pinned ? "Stop keeping on top" : "Keep on top of other windows"
+            }
+            className="text-current hover:bg-current/15 hover:text-current"
+            onClick={togglePinned}
+          >
+            <Pin className={pinned ? "fill-current" : undefined} />
+          </Button>
           {!isEmpty ? (
             <Button
               variant="ghost"

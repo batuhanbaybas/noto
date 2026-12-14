@@ -141,3 +141,46 @@ fn upgrading_from_v1_keeps_notes_and_their_colors() {
         .unwrap();
     assert_eq!(dark, 4);
 }
+
+#[test]
+fn rebuilding_note_windows_keeps_existing_rows() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    conn.pragma_update(None, "foreign_keys", true).unwrap();
+    for sql in &migrations::MIGRATIONS[..3] {
+        conn.execute_batch(sql).unwrap();
+    }
+    conn.pragma_update(None, "user_version", 3).unwrap();
+    conn.execute(
+        "INSERT INTO notes (id, content, color, created_at, updated_at) VALUES ('n1', '', 'blue', 1, 1)",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO note_windows (note_id, x_ratio, y_ratio, width_ratio, height_ratio, always_on_top, updated_at)
+         VALUES ('n1', 0.25, 0.5, 0.3, 0.4, 1, 7)",
+        [],
+    )
+    .unwrap();
+
+    migrations::run(&mut conn).unwrap();
+
+    let (x, top): (f64, bool) = conn
+        .query_row(
+            "SELECT x_ratio, always_on_top FROM note_windows WHERE note_id = 'n1'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!((x, top), (0.25, true));
+    // Geometry is optional now.
+    conn.execute(
+        "INSERT INTO notes (id, color, created_at, updated_at) VALUES ('n2', 'blue', 1, 1)",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO note_windows (note_id, updated_at) VALUES ('n2', 1)",
+        [],
+    )
+    .unwrap();
+}

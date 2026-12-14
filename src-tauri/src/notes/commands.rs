@@ -4,7 +4,7 @@ use tauri::AppHandle;
 
 use super::error::NoteError;
 use super::model::{DeletedNote, Note};
-use super::{service, trash};
+use super::{service, trash, window_state};
 
 #[tauri::command]
 pub fn create_note(app: AppHandle) -> Result<Note, NoteError> {
@@ -52,4 +52,14 @@ pub fn purge_note(app: AppHandle, id: String) -> Result<(), NoteError> {
 #[tauri::command]
 pub fn empty_trash(app: AppHandle) -> Result<usize, NoteError> {
     trash::empty(&app)
+}
+
+#[tauri::command]
+pub fn get_note_always_on_top(app: AppHandle, id: String) -> Result<bool, NoteError> {
+    window_state::always_on_top(&app, &id)
+}
+
+#[tauri::command]
+pub fn set_note_always_on_top(app: AppHandle, id: String, value: bool) -> Result<(), NoteError> {
+    window_state::set_always_on_top(&app, &id, value)
 }

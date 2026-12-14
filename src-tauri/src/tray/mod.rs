@@ -37,7 +37,7 @@ pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     builder.build(app.handle())?;
 
     // No notes yet at startup, so the toggle starts out hidden.
-    items.sync_toggle_notes(app.handle(), None);
+    items.sync_note_items(app.handle(), None);
     let handle = app.handle().clone();
     app.listen(crate::windows::note::NOTES_CHANGED, move |event| {
         // The payload is the label of a window being destroyed, or "" if none.
@@ -45,7 +45,7 @@ pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {
         let excluding = (!gone.is_empty()).then_some(gone.as_str());
         handle
             .state::<menu::TrayMenu>()
-            .sync_toggle_notes(&handle, excluding);
+            .sync_note_items(&handle, excluding);
     });
     app.manage(items);
     Ok(())

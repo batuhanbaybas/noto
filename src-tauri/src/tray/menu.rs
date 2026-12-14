@@ -1,6 +1,6 @@
 //! Tray menu construction and click handling.
 
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::{AppHandle, Wry};
 use tauri_plugin_autostart::ManagerExt;
 
@@ -8,6 +8,7 @@ use super::visibility;
 
 const ID_NEW_NOTE: &str = "new_note";
 const ID_TOGGLE_NOTES: &str = "toggle_notes";
+const ID_ALWAYS_ON_TOP: &str = "always_on_top";
 const ID_TRASH: &str = "trash";
 const ID_AUTOSTART: &str = "autostart";
 const ID_QUIT: &str = "quit";
@@ -18,6 +19,8 @@ pub struct TrayMenu {
     pub autostart: CheckMenuItem<Wry>,
     /// Only present in the menu while at least one note window exists.
     pub toggle_notes: MenuItem<Wry>,
+    /// Also only present while note windows exist.
+    pub always_on_top: CheckMenuItem<Wry>,
 }
 
 impl TrayMenu {
@@ -39,17 +42,34 @@ impl TrayMenu {
             enabled,
             None::<&str>,
         )?;
+        let always_on_top = CheckMenuItem::with_id(
+            app,
+            ID_ALWAYS_ON_TOP,
+            "Always on Top",
+            true,
+            false,
+            None::<&str>,
+        )?;
         let quit = MenuItem::with_id(app, ID_QUIT, "Quit noto", true, None::<&str>)?;
         let trash = MenuItem::with_id(app, ID_TRASH, "Recently Deleted…", true, None::<&str>)?;
         let separator = PredefinedMenuItem::separator(app)?;
         let menu = Menu::with_items(
             app,
-            &[&new_note, &toggle, &trash, &autostart, &separator, &quit],
+            &[
+                &new_note,
+                &toggle,
+                &always_on_top,
+                &trash,
+                &autostart,
+                &separator,
+                &quit,
+            ],
         )?;
         Ok(Self {
             menu,
             autostart,
             toggle_notes: toggle,
+            always_on_top,
         })
     }
 }
@@ -67,6 +87,12 @@ pub fn handle_event(app: &AppHandle, id: &str, autostart: &CheckMenuItem<Wry>) {
             }
         }
         ID_TOGGLE_NOTES => visibility::toggle_all(app),
+        // The native check mark flips on click, so decide from the real window
+        // state; the resulting event re-syncs the mark.
+        ID_ALWAYS_ON_TOP => {
+            let pin = !crate::windows::note::all_always_on_top(app, None);
+            crate::notes::set_all_always_on_top(app, pin);
+        }
         ID_AUTOSTART => apply_autostart(app, autostart),
         ID_QUIT => app.exit(0),
         _ => {}
@@ -89,22 +115,32 @@ fn apply_autostart(app: &AppHandle, item: &CheckMenuItem<Wry>) {
     }
 }
 
-/// Position of "Show / Hide Notes": right after "New Note".
-const TOGGLE_POSITION: usize = 1;
-
 impl TrayMenu {
-    /// Shows "Show / Hide Notes" only while note windows exist (hidden ones
-    /// count). `excluding` is a window that is being destroyed right now.
-    pub fn sync_toggle_notes(&self, app: &AppHandle, excluding: Option<&str>) {
+    /// Shows the note-related items ("Show / Hide Notes", "Always on Top") only
+    /// while note windows exist (hidden ones count), and keeps the "Always on
+    /// Top" check mark in step with the windows. `excluding` is a window that
+    /// is being destroyed right now.
+    pub fn sync_note_items(&self, app: &AppHandle, excluding: Option<&str>) {
         let wanted = visibility::note_window_count(app, excluding) > 0;
-        let present = self.menu.get(ID_TOGGLE_NOTES).is_some();
-        let result = match (wanted, present) {
-            (true, false) => self.menu.insert(&self.toggle_notes, TOGGLE_POSITION),
-            (false, true) => self.menu.remove(&self.toggle_notes),
-            _ => Ok(()),
-        };
-        if let Err(err) = result {
-            eprintln!("failed to update the tray menu: {err}");
+        let items: [(&str, &dyn IsMenuItem<Wry>); 2] = [
+            (ID_TOGGLE_NOTES, &self.toggle_notes),
+            (ID_ALWAYS_ON_TOP, &self.always_on_top),
+        ];
+        // Right after "New Note", in order.
+        for (offset, (id, item)) in items.into_iter().enumerate() {
+            let present = self.menu.get(id).is_some();
+            let result = match (wanted, present) {
+                (true, false) => self.menu.insert(item, 1 + offset),
+                (false, true) => self.menu.remove(item),
+                _ => Ok(()),
+            };
+            if let Err(err) = result {
+                eprintln!("failed to update the tray menu: {err}");
+            }
+        }
+        if wanted {
+            let pinned = crate::windows::note::all_always_on_top(app, excluding);
+            let _ = self.always_on_top.set_checked(pinned);
         }
     }
 }

@@ -79,6 +79,33 @@ pub(super) const MIGRATIONS: &[&str] = &[
     CREATE INDEX idx_notes_deleted_at ON notes (deleted_at)
         WHERE deleted_at IS NOT NULL;
     "#,
+    // v4: window geometry becomes optional so device-specific window settings
+    // (always on top) can be stored before a position has ever been saved.
+    // SQLite cannot relax a NOT NULL constraint in place, so the table is
+    // rebuilt and any existing rows are copied over unchanged.
+    r#"
+    ALTER TABLE note_windows RENAME TO note_windows_v1;
+
+    CREATE TABLE note_windows (
+        note_id       TEXT    PRIMARY KEY NOT NULL
+                              REFERENCES notes (id) ON DELETE CASCADE,
+        monitor_name  TEXT,
+        x_ratio       REAL    CHECK (x_ratio      IS NULL OR (x_ratio      >= 0.0 AND x_ratio      <= 1.0)),
+        y_ratio       REAL    CHECK (y_ratio      IS NULL OR (y_ratio      >= 0.0 AND y_ratio      <= 1.0)),
+        width_ratio   REAL    CHECK (width_ratio  IS NULL OR (width_ratio  >  0.0 AND width_ratio  <= 1.0)),
+        height_ratio  REAL    CHECK (height_ratio IS NULL OR (height_ratio >  0.0 AND height_ratio <= 1.0)),
+        always_on_top INTEGER NOT NULL DEFAULT 0 CHECK (always_on_top IN (0, 1)),
+        is_open       INTEGER NOT NULL DEFAULT 1 CHECK (is_open IN (0, 1)),
+        updated_at    INTEGER NOT NULL
+    ) STRICT;
+
+    INSERT INTO note_windows
+        SELECT note_id, monitor_name, x_ratio, y_ratio, width_ratio, height_ratio,
+               always_on_top, is_open, updated_at
+        FROM note_windows_v1;
+
+    DROP TABLE note_windows_v1;
+    "#,
 ];
 
 /// Schema version this build of the app expects.
