@@ -60,7 +60,7 @@ yarn install
 yarn tauri dev
 ```
 
-The app starts in the tray (menu bar). **Left-click** the icon to create a note instantly; **right-click** it for the menu.
+The app starts in the tray (menu bar). Click its icon and choose **New Note**.
 
 ### Checks
 
