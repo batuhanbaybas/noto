@@ -51,6 +51,7 @@ export function NoteListWindow({ query, onQueryChange }: NoteListWindowProps) {
     <ListWindowLayout
       headerActions={<ThemeToggle />}
       title="All Notes"
+      current="notes"
       toolbar={
         <SearchField
           label="Search notes"
