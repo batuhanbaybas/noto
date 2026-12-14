@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { NOTE_BACKGROUND, NOTE_TEXT } from "@/shared/lib/noteColorClasses";
 import type { NoteColor } from "@/shared/lib/noteColors";
 import { cn } from "@/shared/lib/utils";
+import { Logo } from "../atoms";
 
 interface NoteWindowFrameProps {
   color: NoteColor;
@@ -49,11 +50,8 @@ export function NoteWindowFrame({
         data-tauri-drag-region
         className="relative flex h-8 shrink-0 items-center justify-between px-3"
       >
-        {/* Grip hint: tells the user the bar can be dragged. */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-2.5 mx-auto h-1 w-8 rounded-full bg-current/20"
-        />
+        {/* Brand mark; clicks fall through so the bar stays draggable. */}
+        <Logo className="pointer-events-none absolute inset-0 m-auto opacity-40" />
         <div className={cn("relative", REVEAL)}>{toolbarStart}</div>
         <div className={cn("relative", REVEAL)}>{toolbarEnd}</div>
       </div>
