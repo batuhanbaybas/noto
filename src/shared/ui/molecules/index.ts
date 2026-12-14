@@ -1,1 +1,1 @@
-export { MarkdownEditor } from "./MarkdownEditor";
+export { RichTextEditor } from "./RichTextEditor";

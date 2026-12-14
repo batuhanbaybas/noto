@@ -67,13 +67,7 @@ fn update_content_reports_missing_note() {
 }
 
 #[test]
-fn limits_count_characters_not_bytes() {
-    assert!(fits_limits(&"é".repeat(200)));
-    assert!(!fits_limits(&"é".repeat(201)));
-}
-
-#[test]
-fn limits_cap_the_number_of_lines() {
-    assert!(fits_limits(&"\n".repeat(9)));
-    assert!(!fits_limits(&"\n".repeat(10)));
+fn storage_limit_counts_characters_not_bytes() {
+    assert!(fits_limits(&"é".repeat(2_000)));
+    assert!(!fits_limits(&"é".repeat(2_001)));
 }

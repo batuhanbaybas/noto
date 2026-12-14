@@ -23,13 +23,14 @@ pub fn is_valid_id(id: &str) -> bool {
     id.len() == 32 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-/// A note is a short sticky note, not a document. These bounds keep it readable
-/// without scrolling in the default window and guard the database and IPC
-/// against huge payloads. Keep in sync with `features/notes/schemas/noteLimits.ts`.
-pub const MAX_CONTENT_CHARS: usize = 200;
-pub const MAX_CONTENT_LINES: usize = 10;
+/// Upper bound for the stored markdown source (characters). This is only a
+/// storage and IPC guard against huge payloads. The product limits (visible
+/// characters and lines, which keep a note readable without scrolling) depend on
+/// the rendered document and are enforced by the editor; see
+/// `features/notes/schemas/noteLimits.ts`.
+pub const MAX_CONTENT_CHARS: usize = 2_000;
 
-/// Returns true if `content` is within the character and line limits.
+/// Returns true if `content` is within the storage limit.
 pub fn fits_limits(content: &str) -> bool {
-    content.chars().count() <= MAX_CONTENT_CHARS && content.split('\n').count() <= MAX_CONTENT_LINES
+    content.chars().count() <= MAX_CONTENT_CHARS
 }

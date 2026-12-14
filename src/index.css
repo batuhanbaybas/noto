@@ -109,3 +109,50 @@
   --color-note-gray: var(--note-gray);
   --color-note-foreground: var(--note-foreground);
 }
+
+/* Rich text editor output (Tiptap renders plain elements). */
+.note-editor {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.note-editor > * + *,
+.note-editor li > * + * {
+  margin-top: 0.25rem;
+}
+.note-editor h1 { font-size: 1.25rem; font-weight: 700; }
+.note-editor h2 { font-size: 1.125rem; font-weight: 700; }
+.note-editor h3 { font-size: 1rem; font-weight: 600; }
+.note-editor ul { list-style: disc; padding-left: 1.25rem; }
+.note-editor ol { list-style: decimal; padding-left: 1.25rem; }
+.note-editor blockquote {
+  border-left: 2px solid color-mix(in oklab, currentColor 30%, transparent);
+  padding-left: 0.75rem;
+  font-style: italic;
+}
+.note-editor code {
+  border-radius: 0.25rem;
+  background: rgb(0 0 0 / 0.1);
+  padding: 0 0.25rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+}
+.note-editor pre {
+  overflow: auto;
+  border-radius: 0.25rem;
+  background: rgb(0 0 0 / 0.1);
+  padding: 0.5rem;
+}
+.note-editor pre code { background: transparent; padding: 0; }
+.note-editor a { text-decoration: underline; text-underline-offset: 2px; cursor: text; }
+.note-editor hr { border-color: color-mix(in oklab, currentColor 20%, transparent); }
+.note-editor ul[data-type="taskList"] { list-style: none; padding-left: 0; }
+.note-editor li[data-type="taskItem"] { display: flex; gap: 0.5rem; }
+.note-editor li[data-type="taskItem"] > label { margin-top: 0.2rem; user-select: none; }
+.note-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  opacity: 0.4;
+  pointer-events: none;
+}

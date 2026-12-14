@@ -48,7 +48,7 @@ pub fn update_content(app: &AppHandle, id: &str, content: &str) -> Result<(), No
     }
     if !fits_limits(content) {
         return Err(NoteError::ContentTooLarge(
-            "note exceeds the character or line limit".into(),
+            "note exceeds the maximum stored size".into(),
         ));
     }
     let db = app.state::<Database>();

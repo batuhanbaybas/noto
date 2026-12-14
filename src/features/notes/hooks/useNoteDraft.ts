@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { useUpdateNoteContent } from "../queries/noteMutations";
 import type { Note } from "../schemas/noteSchema";
@@ -7,14 +7,13 @@ import type { Note } from "../schemas/noteSchema";
 const SAVE_DEBOUNCE_MS = 500;
 
 /**
- * Local draft of a note with debounced autosave.
+ * Debounced autosave for a note being edited.
  *
- * The visible text is never debounced (it is plain React state); only the
- * write to SQLite is. Saves are fire-and-forget so typing is never blocked, and
+ * The editor owns the visible text and is never debounced; only the write to
+ * SQLite is. Saves are fire-and-forget so typing is never blocked, and
  * a failed save keeps the draft and is retried on the next edit or commit.
  */
 export function useNoteDraft(note: Note) {
-  const [draft, setDraft] = useState(note.content);
   const draftRef = useRef(note.content);
   const savedRef = useRef(note.content);
   const timerRef = useRef<number | undefined>(undefined);
@@ -37,7 +36,6 @@ export function useNoteDraft(note: Note) {
   const update = useCallback(
     (content: string) => {
       draftRef.current = content;
-      setDraft(content);
       window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(flush, SAVE_DEBOUNCE_MS);
     },
@@ -56,5 +54,5 @@ export function useNoteDraft(note: Note) {
     };
   }, [flush]);
 
-  return { draft, update, flush, saveFailed: isError };
+  return { update, flush, saveFailed: isError };
 }
