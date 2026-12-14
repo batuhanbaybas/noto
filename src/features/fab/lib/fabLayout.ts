@@ -10,3 +10,5 @@ export const ANCHOR = 32;
 export const FAN_RADIUS = 132;
 /** Time for the fan to fold back before the window shrinks. */
 export const FOLD_MS = 260;
+/** How long the pointer rests on the button before the hint appears. */
+export const TIP_DELAY_MS = 500;

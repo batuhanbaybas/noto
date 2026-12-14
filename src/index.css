@@ -228,3 +228,27 @@
     }
   }
 }
+
+/* Shows where to grab a draggable row: the grip bobs up and down inside a ring
+   that pulses. Played once, on the first row only, the first time the list is
+   seen (see `hintStorage`); never on hover or on every visit. */
+@theme inline {
+  --animate-grip-hint: grip-hint 1.6s ease-in-out 0.6s 1;
+  @keyframes grip-hint {
+    0%,
+    100% {
+      transform: translateY(0);
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent);
+    }
+    25% {
+      transform: translateY(-4px);
+    }
+    50% {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 8px transparent;
+    }
+    75% {
+      transform: translateY(-2px);
+    }
+  }
+}

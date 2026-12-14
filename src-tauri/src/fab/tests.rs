@@ -1,4 +1,4 @@
-use super::layout::{Direction, corner_rect, direction_for, expanded_rect};
+use super::layout::{Direction, corner_rect, direction_for, expanded_rect, tip_position};
 use super::settings::Corner;
 use crate::geometry::Rect;
 
@@ -74,4 +74,22 @@ fn the_fan_always_opens_toward_the_middle_from_a_corner() {
     let dir = |corner| direction_for(corner_rect(AREA, 64, 24, corner), AREA);
     assert_eq!(dir(Corner::TopLeft), Direction { dx: 1, dy: 1 });
     assert_eq!(dir(Corner::BottomRight), Direction { dx: -1, dy: -1 });
+}
+
+#[test]
+fn the_hint_sits_beside_the_button_toward_the_middle() {
+    let tip = (260, 72);
+    let right = tip_position(at(10, 300), tip, 10, AREA, Direction { dx: 1, dy: 1 });
+    assert_eq!(right, (84, 296));
+    let left = tip_position(at(900, 300), tip, 10, AREA, Direction { dx: -1, dy: 1 });
+    assert_eq!(left, (630, 296));
+}
+
+#[test]
+fn the_hint_stays_inside_the_work_area_vertically() {
+    let tip = (260, 72);
+    let top = tip_position(at(10, 0), tip, 10, AREA, Direction { dx: 1, dy: 1 });
+    assert_eq!(top.1, 0);
+    let bottom = tip_position(at(10, 790), tip, 10, AREA, Direction { dx: 1, dy: -1 });
+    assert_eq!(bottom.1, 800 - 72);
 }

@@ -23,6 +23,28 @@ export async function setFabExpanded(expanded: boolean): Promise<Direction> {
   }
 }
 
+/** Shows the hover hint next to the button (it has its own window). */
+export async function showFabTip(): Promise<void> {
+  try {
+    await invoke("fab_show_tip");
+  } catch (reason) {
+    throw toCommandError(reason);
+  }
+}
+
+export async function hideFabTip(): Promise<void> {
+  try {
+    await invoke("fab_hide_tip");
+  } catch (reason) {
+    throw toCommandError(reason);
+  }
+}
+
+/** Calls `handler` each time the hint window is shown. */
+export function onFabTipShown(handler: () => void): Promise<() => void> {
+  return listen("fab-tip-show", handler);
+}
+
 export async function runQuickAction(action: QuickAction): Promise<void> {
   try {
     await invoke("fab_run_action", { action });

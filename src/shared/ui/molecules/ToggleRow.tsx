@@ -15,6 +15,9 @@ interface ToggleRowProps {
   /** Present on rows that can be dragged; spread onto the grip. */
   onHandlePointerDown?: (event: PointerEvent) => void;
   dragging?: boolean;
+  /** Plays the one-time "grab here" animation on the handle. */
+  hint?: boolean;
+  onHintEnd?: () => void;
   /** Position while another row or this one is being dragged. */
   style?: CSSProperties;
   /** Keyboard alternative to dragging. Undefined disables the button. */
@@ -31,6 +34,8 @@ export function ToggleRow({
   rowRef,
   onHandlePointerDown,
   dragging = false,
+  hint = false,
+  onHintEnd,
   style,
   onMoveUp,
   onMoveDown,
@@ -47,12 +52,14 @@ export function ToggleRow({
     >
       <span
         onPointerDown={onHandlePointerDown}
+        onAnimationEnd={onHintEnd}
         title={onHandlePointerDown ? "Drag to reorder" : undefined}
         className={cn(
           "flex h-8 w-7 shrink-0 touch-none items-center justify-center rounded-md text-muted-foreground",
           onHandlePointerDown
-            ? "cursor-grab hover:bg-muted hover:text-foreground"
+            ? "cursor-grab hover:bg-muted hover:text-foreground bg-muted/50"
             : "opacity-30",
+          hint && !dragging && "motion-safe:animate-grip-hint",
           dragging && "cursor-grabbing bg-muted text-foreground",
         )}
       >

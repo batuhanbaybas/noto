@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowDownLeft,
@@ -17,10 +18,12 @@ import {
   type FabSettings,
   type QuickAction,
 } from "@/features/fab";
+import { markDragHintSeen, wasDragHintSeen } from "../../storage/hintStorage";
 import { useReorderDrag } from "@/shared/hooks/useReorderDrag";
 import { Button } from "@/shared/ui/atoms";
 import {
   ColorPicker,
+  InfoNote,
   SegmentedControl,
   SliderField,
   ToggleRow,
@@ -67,7 +70,16 @@ export function FabSettingsSection() {
   const save = (patch: Partial<FabSettings>) =>
     update.mutate({ ...settings, ...patch });
 
-  const drag = useReorderDrag(settings.actions, (actions) => save({ actions }));
+  // The "grab here" animation plays once, ever, on the first item.
+  const [hintPending, setHintPending] = useState(() => !wasDragHintSeen());
+  const endHint = () => {
+    markDragHintSeen();
+    setHintPending(false);
+  };
+  const drag = useReorderDrag(settings.actions, (actions) => {
+    endHint();
+    save({ actions });
+  });
 
   // Switched-on actions in fan order (live while dragging), then the others.
   const off = QUICK_ACTIONS.map((info) => info.action).filter(
@@ -84,6 +96,13 @@ export function FabSettingsSection() {
 
   return (
     <div>
+      <div className="border-b px-4 py-4">
+        <InfoNote>
+          Is the button covering something? Right-click it to hide it for a
+          minute, or use the &ldquo;Show / Hide Floating Button&rdquo; shortcut
+          (see Keyboard Shortcuts) to hide and bring it back any time.
+        </InfoNote>
+      </div>
       <Section title="Corner">
         <SegmentedControl
           label="Corner"
@@ -130,6 +149,20 @@ export function FabSettingsSection() {
 
       <section className="pt-4">
         <h2 className="px-4 pb-2 text-sm font-semibold">Menu items</h2>
+        <div className="px-4 pb-3">
+          {settings.actions.length === 0 ? (
+            <InfoNote variant="notice">
+              No items selected. Clicking the button will create a new note
+              directly, without opening the menu.
+            </InfoNote>
+          ) : (
+            <InfoNote>
+              Drag an item by its handle (the grip on the left) to change the
+              order. Turn every item off and the button creates a new note with
+              one click.
+            </InfoNote>
+          )}
+        </div>
         <ul className="border-t">
           {rows.map((action) => {
             const { label, Icon } = quickActionInfo(action);
@@ -143,6 +176,8 @@ export function FabSettingsSection() {
                 checked={on}
                 rowRef={drag.rowRef(action)}
                 dragging={drag.draggingId === action}
+                hint={hintPending && on && index === 0}
+                onHintEnd={endHint}
                 style={drag.rowStyle(action)}
                 onHandlePointerDown={
                   on ? drag.handleProps(action).onPointerDown : undefined
@@ -164,16 +199,6 @@ export function FabSettingsSection() {
             );
           })}
         </ul>
-        {settings.actions.length === 0 ? (
-          <p className="mx-4 mt-3 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-            No items selected: clicking the button creates a new note directly.
-          </p>
-        ) : (
-          <p className="px-4 pt-3 text-xs text-muted-foreground">
-            Drag the handle to reorder. Turn every item off and the button
-            creates a new note with one click.
-          </p>
-        )}
       </section>
 
       {update.error ? (

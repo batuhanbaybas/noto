@@ -24,7 +24,7 @@ pub const SETTINGS_EVENT: &str = "fab-settings-changed";
 
 /// `Some(closed rectangle)` while the window is open (grown).
 #[derive(Default)]
-struct Runtime(Mutex<Option<Rect>>);
+pub(super) struct Runtime(pub(super) Mutex<Option<Rect>>);
 
 /// Shows the button unless the user turned it off.
 pub fn init(app: &AppHandle) {
@@ -71,6 +71,7 @@ pub fn set_enabled(app: &AppHandle, enabled: bool) -> Result<(), FabError> {
     if enabled {
         return open(app);
     }
+    super::tip::hide(app);
     if let Some(window) = app.get_webview_window(LABEL) {
         if let Ok(mut closed) = app.state::<Runtime>().0.lock() {
             *closed = None;

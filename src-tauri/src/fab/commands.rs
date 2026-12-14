@@ -8,6 +8,7 @@ use super::layout::Direction;
 use super::settings::FabSettings;
 use super::snooze;
 use super::store::{load_settings, with_db};
+use super::tip;
 use super::{repository, window};
 
 /// Grows or shrinks the button's window; returns which way the fan opens.
@@ -38,4 +39,15 @@ pub fn fab_update_settings(app: AppHandle, settings: FabSettings) -> Result<FabS
 #[tauri::command]
 pub fn fab_hide(app: AppHandle) -> Result<(), FabError> {
     snooze::hide(&app)
+}
+
+/// Shows the hover hint next to the button.
+#[tauri::command]
+pub fn fab_show_tip(app: AppHandle) -> Result<(), FabError> {
+    tip::show(&app)
+}
+
+#[tauri::command]
+pub fn fab_hide_tip(app: AppHandle) {
+    tip::hide(&app);
 }

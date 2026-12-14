@@ -23,6 +23,7 @@ pub fn hide(app: &AppHandle) -> Result<(), FabError> {
     let Some(window) = app.get_webview_window(LABEL) else {
         return Ok(());
     };
+    super::tip::hide(app);
     window.hide()?;
     let ticket = app.state::<Snooze>().0.fetch_add(1, Ordering::SeqCst) + 1;
     let app = app.clone();

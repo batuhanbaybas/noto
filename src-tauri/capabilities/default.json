@@ -8,7 +8,8 @@
     "trash",
     "shortcuts",
     "settings",
-    "fab"
+    "fab",
+    "fab-tip"
   ],
   "permissions": [
     "core:default",

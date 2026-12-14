@@ -10,6 +10,7 @@ import { RadialMenu, type RadialMenuItem } from "@/shared/ui/molecules";
 
 import { useFab } from "../../hooks/useFab";
 import { useFabSettingsSync } from "../../hooks/useFabSettingsSync";
+import { useFabTip } from "../../hooks/useFabTip";
 import { ANCHOR, EXPANDED_SIZE, FAN_RADIUS } from "../../lib/fabLayout";
 import { quickActionInfo } from "../../lib/quickActions";
 import { fabQueries } from "../../queries/fabQueries";
@@ -25,6 +26,7 @@ export function FloatingActionButton() {
   useFabSettingsSync();
   const { data: settings } = useSuspenseQuery(fabQueries.settings());
   const { expanded, open, direction, failed, toggle, run, hide } = useFab();
+  const { showTip, hideTip } = useFabTip(expanded);
 
   const items: RadialMenuItem[] = settings.actions.map((action) => {
     const { label, Icon } = quickActionInfo(action);
@@ -76,16 +78,20 @@ export function FloatingActionButton() {
                 : "Open quick actions"
           }
           aria-expanded={direct ? undefined : open}
-          title={
-            failed
-              ? "Something went wrong"
-              : `${direct ? "New note" : "Quick actions"} (right-click to hide for a minute)`
-          }
+          onPointerEnter={showTip}
+          onPointerLeave={hideTip}
           onContextMenu={(event) => {
             event.preventDefault();
             void hide();
           }}
-          onClick={direct ? () => void run("new_note") : toggle}
+          onClick={
+            direct
+              ? () => {
+                  hideTip();
+                  void run("new_note");
+                }
+              : toggle
+          }
           style={
             settings.color
               ? { backgroundColor: `var(--note-${settings.color})` }
@@ -94,6 +100,7 @@ export function FloatingActionButton() {
           className={cn(
             "absolute -top-6 -left-6 size-12 cursor-pointer rounded-full shadow-xl",
             settings.color && NOTE_TEXT[settings.color],
+            failed && "ring-2 ring-destructive",
           )}
         >
           <Plus

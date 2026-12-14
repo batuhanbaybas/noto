@@ -16,7 +16,9 @@ export function SettingsWindow() {
         </p>
       }
     >
-      <FabSettingsSection />
+      <div className="pb-10">
+        <FabSettingsSection />
+      </div>
     </ListWindowLayout>
   );
 }

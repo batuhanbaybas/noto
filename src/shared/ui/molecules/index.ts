@@ -1,5 +1,7 @@
 export { ColorPicker } from "./ColorPicker";
 export { ConfirmBar } from "./ConfirmBar";
+export { HintBubble } from "./HintBubble";
+export { InfoNote } from "./InfoNote";
 export { ListRow } from "./ListRow";
 export {
   RadialMenu,

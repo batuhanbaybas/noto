@@ -17,6 +17,7 @@ mod snooze;
 mod store;
 #[cfg(test)]
 mod tests;
+mod tip;
 mod window;
 
 pub use snooze::toggle as toggle_hidden;
