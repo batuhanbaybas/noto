@@ -17,6 +17,7 @@ const ID_QUIT: &str = "quit";
 /// Tray menu handles kept in managed state so they live as long as the app.
 pub struct TrayMenu {
     pub menu: Menu<Wry>,
+    pub new_note: MenuItem<Wry>,
     pub autostart: CheckMenuItem<Wry>,
     /// Only present in the menu while at least one note window exists.
     pub toggle_notes: MenuItem<Wry>,
@@ -71,6 +72,7 @@ impl TrayMenu {
         )?;
         Ok(Self {
             menu,
+            new_note,
             autostart,
             toggle_notes: toggle,
             always_on_top,
@@ -147,6 +149,25 @@ impl TrayMenu {
         if wanted {
             let pinned = crate::windows::note::all_always_on_top(app, excluding);
             let _ = self.always_on_top.set_checked(pinned);
+        }
+    }
+}
+
+impl TrayMenu {
+    /// Shows each action's current shortcut next to its item. The OS lays the
+    /// hints out in their own column, which also gives the menu more width.
+    pub fn sync_shortcut_hints(&self, app: &AppHandle) {
+        for (action, accelerator) in crate::shortcuts::menu_hints(app) {
+            let accelerator = accelerator.as_deref();
+            let result = match action {
+                "new_note" => self.new_note.set_accelerator(accelerator),
+                "toggle_notes" => self.toggle_notes.set_accelerator(accelerator),
+                "always_on_top" => self.always_on_top.set_accelerator(accelerator),
+                _ => Ok(()),
+            };
+            if let Err(err) = result {
+                eprintln!("failed to show the shortcut hint for {action}: {err}");
+            }
         }
     }
 }

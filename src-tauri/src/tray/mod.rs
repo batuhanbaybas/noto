@@ -48,5 +48,13 @@ pub fn setup(app: &App) -> Result<(), Box<dyn std::error::Error>> {
             .sync_note_items(&handle, excluding);
     });
     app.manage(items);
+
+    // Keep the shortcut hints in the menu in step with the shortcuts window.
+    let handle = app.handle().clone();
+    app.listen(crate::shortcuts::CHANGED, move |_| {
+        if let Some(menu) = handle.try_state::<menu::TrayMenu>() {
+            menu.sync_shortcut_hints(&handle);
+        }
+    });
     Ok(())
 }

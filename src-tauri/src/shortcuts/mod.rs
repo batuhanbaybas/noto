@@ -15,6 +15,7 @@ mod tests;
 
 use tauri::{AppHandle, Manager};
 
+pub use bindings::{CHANGED, menu_hints};
 pub use dispatch::handle;
 
 /// Registers the shortcuts saved for this device. Failures are logged; a

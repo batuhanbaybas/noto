@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use serde::Serialize;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 use super::accelerator::parse;
@@ -12,6 +12,9 @@ use super::action::Action;
 use super::error::ShortcutError;
 use super::repository as repo;
 use crate::db::Database;
+
+/// Emitted whenever the set of registered shortcuts may have changed.
+pub const CHANGED: &str = "shortcuts:changed";
 
 /// Which shortcut ids are registered with the OS right now, and for what.
 #[derive(Default)]
@@ -117,5 +120,18 @@ pub fn register_all(app: &AppHandle) -> Result<(), ShortcutError> {
     if let Ok(mut registry) = app.state::<Registry>().active.lock() {
         *registry = active;
     }
+    // Lets the tray refresh the shortcut hints shown next to its items.
+    let _ = app.emit(CHANGED, ());
     Ok(())
+}
+
+/// Active accelerators per action id, for hints in native menus. Shortcuts that
+/// are off or refused by the OS have none, so the menu never promises a key
+/// that does nothing.
+pub fn menu_hints(app: &AppHandle) -> Vec<(&'static str, Option<String>)> {
+    bindings(app)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|b| (b.action, b.accelerator.filter(|_| b.active)))
+        .collect()
 }
