@@ -48,6 +48,56 @@ Every note is its own floating desktop window. noto lives in the menu bar / syst
 | Routing & data | TanStack Router, TanStack Query, Zod |
 | Persistence | SQLite via `rusqlite` (bundled) |
 
+## Download and install
+
+Installers for macOS, Windows, and Linux are attached to each [GitHub release](https://github.com/batuhanbaybas/noto/releases). Pick the file for your system:
+
+| System | File |
+| --- | --- |
+| macOS, Apple Silicon (M1 or newer) | `noto_<version>_aarch64.dmg` |
+| macOS, Intel | `noto_<version>_x64.dmg` |
+| Windows | `noto_<version>_x64-setup.exe` (or the `.msi`) |
+| Linux | `.deb` (Debian/Ubuntu), `.rpm` (Fedora), or `.AppImage` (any distribution) |
+
+Not sure which Mac you have? Apple menu → **About This Mac**. "Chip: Apple M…" means Apple Silicon; "Processor: Intel…" means Intel.
+
+### Opening noto on macOS (not notarized)
+
+noto is not signed with an Apple Developer ID and is not notarized, because that requires a paid Apple developer account. macOS therefore treats it as an app from an unidentified developer and blocks the first launch. This is expected, not a sign that the file is broken or unsafe. You only need to do the steps below **once**.
+
+1. Open the downloaded `.dmg` and drag **noto** into the **Applications** folder. Eject the disk image afterwards.
+2. Open **Applications** and double-click **noto**. macOS shows a message such as *"noto" cannot be opened because Apple cannot check it for malicious software* (or, on some systems, *"noto" is damaged and can't be opened*). Click **Done** (not "Move to Trash").
+3. Open **System Settings → Privacy & Security** and scroll down to the **Security** section. You will see *"noto" was blocked to protect your Mac*. Click **Open Anyway**, then confirm with your password or Touch ID, and click **Open** in the final dialog.
+4. From now on noto opens normally. It appears in the menu bar (there is no Dock icon).
+
+On macOS 14 and older you can instead **right-click (or Control-click) noto in Applications → Open → Open**. On macOS 15 and newer, Apple removed that shortcut, so use System Settings as above.
+
+**If macOS says the app is "damaged" and there is no "Open Anyway" button**, remove the quarantine flag that browsers put on downloaded files. Open **Terminal** and run:
+
+```sh
+xattr -cr /Applications/noto.app
+```
+
+Then open noto again. This only clears the "downloaded from the internet" mark on this one app.
+
+Only do this for files you downloaded from this repository's releases page.
+
+### Windows and Linux
+
+- **Windows:** the installer is not code-signed, so SmartScreen may show *Windows protected your PC*. Click **More info → Run anyway**.
+- **Linux:** for the `.AppImage`, make it executable first (`chmod +x noto_*.AppImage`) and run it. The tray icon needs an AppIndicator-capable desktop (GNOME needs the "AppIndicator" extension). Window behavior such as always-on-top and the floating button depends on your window manager; on Wayland it may be limited.
+
+### Publishing a release (maintainers)
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`), not on a developer machine. Set the same new version in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`, commit, then push a tag:
+
+```sh
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+The workflow builds all platforms and attaches the installers to a release for that tag.
+
 ## Getting started
 
 ### Prerequisites
