@@ -56,7 +56,31 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "noto ${{ github.ref_name }}"
-          releaseBody: "Download the installer for your system below. On macOS, read the install notes in the README first: the app is not notarized."
+          releaseBody: |
+            Download the installer for your system below.
+
+            ## Opening noto on macOS
+
+            noto is not signed or notarized (that needs a paid Apple developer account), so macOS blocks it the first time. You only need to do this **once**:
+
+            1. Open the `.dmg` and drag **noto** into **Applications**.
+            2. Double-click **noto**. When macOS says it can't check the app, click **Done** (not "Move to Trash").
+            3. Open **System Settings → Privacy & Security**, scroll to **Security** and click **Open Anyway**. Confirm with your password or Touch ID, then click **Open**.
+            4. noto opens normally from now on. Look for it in the menu bar; there is no Dock icon.
+
+            On macOS 14 and older you can instead right-click noto in Applications → **Open** → **Open**.
+
+            **If macOS says noto is "damaged" and there is no "Open Anyway" button**, open Terminal, run this, and open noto again:
+
+            ```sh
+            xattr -cr /Applications/noto.app
+            ```
+
+            Only do this for files you downloaded from this releases page.
+
+            ## Windows
+
+            The installer is not code-signed. If SmartScreen shows *Windows protected your PC*, click **More info → Run anyway**.
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
