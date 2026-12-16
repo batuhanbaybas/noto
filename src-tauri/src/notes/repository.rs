@@ -69,6 +69,11 @@ pub fn update_color(
     Ok(changed == 1)
 }
 
+/// Whether any note exists, including ones in "Recently Deleted".
+pub fn exists_any(conn: &Connection) -> rusqlite::Result<bool> {
+    conn.query_row("SELECT EXISTS (SELECT 1 FROM notes)", [], |row| row.get(0))
+}
+
 /// Ids of all notes that are not deleted, oldest first.
 pub fn list_live_ids(conn: &Connection) -> rusqlite::Result<Vec<String>> {
     let mut stmt =

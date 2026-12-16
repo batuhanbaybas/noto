@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as FabRouteImport } from './routes/fab'
 import { Route as FabTipRouteImport } from './routes/fab-tip'
+import { Route as TutorialRouteImport } from './routes/tutorial'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppTrashRouteImport } from './routes/_app.trash'
 import { Route as NotesNoteIdRouteImport } from './routes/notes.$noteId'
@@ -29,6 +30,11 @@ const FabRoute = FabRouteImport.update({
 const FabTipRoute = FabTipRouteImport.update({
   id: '/fab-tip',
   path: '/fab-tip',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutorialRoute = TutorialRouteImport.update({
+  id: '/tutorial',
+  path: '/tutorial',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -56,6 +62,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppRouteWithChildren
   '/fab': typeof FabRoute
   '/fab-tip': typeof FabTipRoute
+  '/tutorial': typeof TutorialRoute
   '/settings': typeof AppSettingsRoute
   '/trash': typeof AppTrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByTo {
   '/': typeof AppRouteWithChildren
   '/fab': typeof FabRoute
   '/fab-tip': typeof FabTipRoute
+  '/tutorial': typeof TutorialRoute
   '/settings': typeof AppSettingsRoute
   '/trash': typeof AppTrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/fab': typeof FabRoute
   '/fab-tip': typeof FabTipRoute
+  '/tutorial': typeof TutorialRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/trash': typeof AppTrashRoute
   '/notes/$noteId': typeof NotesNoteIdRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
     | '/'
     | '/fab'
     | '/fab-tip'
+    | '/tutorial'
     | '/settings'
     | '/trash'
     | '/notes/$noteId'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/fab'
     | '/fab-tip'
+    | '/tutorial'
     | '/settings'
     | '/trash'
     | '/notes/$noteId'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/fab'
     | '/fab-tip'
+    | '/tutorial'
     | '/_app/settings'
     | '/_app/trash'
     | '/notes/$noteId'
@@ -114,6 +126,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   FabRoute: typeof FabRoute
   FabTipRoute: typeof FabTipRoute
+  TutorialRoute: typeof TutorialRoute
   NotesNoteIdRoute: typeof NotesNoteIdRoute
 }
 
@@ -138,6 +151,13 @@ declare module '@tanstack/react-router' {
       path: '/fab-tip'
       fullPath: '/fab-tip'
       preLoaderRoute: typeof FabTipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutorial': {
+      id: '/tutorial'
+      path: '/tutorial'
+      fullPath: '/tutorial'
+      preLoaderRoute: typeof TutorialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/settings': {
@@ -189,6 +209,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   FabRoute: FabRoute,
   FabTipRoute: FabTipRoute,
+  TutorialRoute: TutorialRoute,
   NotesNoteIdRoute: NotesNoteIdRoute,
 }
 export const routeTree = rootRouteImport

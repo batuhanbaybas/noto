@@ -6,7 +6,8 @@
     "note-*",
     "main",
     "fab",
-    "fab-tip"
+    "fab-tip",
+    "tutorial"
   ],
   "permissions": [
     "core:default",

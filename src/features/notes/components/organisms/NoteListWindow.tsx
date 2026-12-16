@@ -93,7 +93,7 @@ export function NoteListWindow({ query, onQueryChange }: NoteListWindowProps) {
         <p className="px-4 py-12 text-center text-sm text-muted-foreground motion-safe:animate-in motion-safe:fade-in">
           {searching
             ? "No notes match your search."
-            : "No notes yet. Choose New Note in the menu bar."}
+            : "No notes yet. Choose New Note from the noto icon menu."}
         </p>
       ) : (
         <ul>

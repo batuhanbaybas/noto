@@ -17,6 +17,10 @@ interface NoteWindowFrameProps {
   /** Plays a short highlight so the user can spot the window. */
   revealing?: boolean;
   onRevealEnd?: () => void;
+  /** Keeps the title bar controls visible without hover, e.g. in a preview. */
+  toolbarVisible?: boolean;
+  /** Placement overrides; by default the frame fills its window. */
+  className?: string;
 }
 
 const REVEAL =
@@ -35,7 +39,10 @@ export function NoteWindowFrame({
   footer,
   revealing = false,
   onRevealEnd,
+  toolbarVisible = false,
+  className,
 }: NoteWindowFrameProps) {
+  const controls = cn("relative", !toolbarVisible && REVEAL);
   return (
     <div
       onAnimationEnd={onRevealEnd}
@@ -44,6 +51,7 @@ export function NoteWindowFrame({
         "group/note flex transition-colors duration-300 h-screen w-screen flex-col overflow-hidden rounded-2xl ring-1 ring-current/15 ring-inset",
         NOTE_BACKGROUND[color],
         NOTE_TEXT[color],
+        className,
       )}
     >
       <div
@@ -52,8 +60,8 @@ export function NoteWindowFrame({
       >
         {/* Brand mark; clicks fall through so the bar stays draggable. */}
         <Logo className="pointer-events-none absolute inset-0 m-auto opacity-40" />
-        <div className={cn("relative", REVEAL)}>{toolbarStart}</div>
-        <div className={cn("relative", REVEAL)}>{toolbarEnd}</div>
+        <div className={controls}>{toolbarStart}</div>
+        <div className={controls}>{toolbarEnd}</div>
       </div>
       <main className="min-h-0 flex-1 overflow-auto px-4 pt-1 pb-2">
         {children}

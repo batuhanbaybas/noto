@@ -2,6 +2,7 @@ mod db;
 mod fab;
 mod geometry;
 mod notes;
+mod onboarding;
 mod tray;
 mod windows;
 
@@ -54,7 +55,10 @@ pub fn run() {
             fab::commands::fab_show_tip,
             fab::commands::fab_hide_tip,
             fab::commands::fab_get_settings,
-            fab::commands::fab_update_settings
+            fab::commands::fab_update_settings,
+            onboarding::commands::tutorial_get_platform,
+            onboarding::commands::tutorial_open,
+            onboarding::commands::tutorial_finish
         ])
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
@@ -71,6 +75,7 @@ pub fn run() {
             if let Err(err) = notes::restore_notes(app.handle()) {
                 eprintln!("failed to restore notes: {err}");
             }
+            onboarding::show_on_first_run(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())

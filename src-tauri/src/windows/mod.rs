@@ -3,3 +3,4 @@
 pub mod app_window;
 pub mod note;
 pub mod placement;
+pub mod tutorial;

@@ -37,6 +37,13 @@ pub fn create_and_open(app: &AppHandle) -> Result<Note, NoteError> {
     Ok(note)
 }
 
+/// Whether the user has ever had a note that still exists, deleted or not.
+pub fn has_any(app: &AppHandle) -> Result<bool, NoteError> {
+    let db = app.state::<Database>();
+    let conn = db.connection().lock().map_err(|_| lock_error())?;
+    Ok(repository::exists_any(&conn)?)
+}
+
 pub fn get(app: &AppHandle, id: &str) -> Result<Note, NoteError> {
     if !is_valid_id(id) {
         return Err(NoteError::InvalidId(id.to_owned()));
