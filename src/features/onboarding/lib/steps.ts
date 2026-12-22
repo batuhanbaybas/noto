@@ -33,7 +33,7 @@ export function tutorialSteps(platform: Platform): readonly Step[] {
       id: "create",
       title: "Create a note",
       description:
-        "Click the + in the bottom right corner of your screen, then choose New note. You can also pick New Note from the n menu.",
+        "Click the n button in the bottom right corner of your screen, then choose New note. You can also pick New Note from the n menu.",
     },
     {
       id: "write",

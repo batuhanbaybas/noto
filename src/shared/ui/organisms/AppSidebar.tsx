@@ -13,6 +13,8 @@ interface AppSidebarProps<T extends string> {
   entries: readonly SidebarEntry<T>[];
   current: T | null;
   onSelect: (value: T) => void;
+  /** Quiet line pinned to the bottom, e.g. the app version. */
+  footer?: ReactNode;
 }
 
 /**
@@ -23,6 +25,7 @@ export function AppSidebar<T extends string>({
   entries,
   current,
   onSelect,
+  footer,
 }: AppSidebarProps<T>) {
   return (
     <nav
@@ -42,6 +45,11 @@ export function AppSidebar<T extends string>({
           onSelect={() => onSelect(entry.value)}
         />
       ))}
+      {footer ? (
+        <p className="mt-auto px-2 pb-1 text-xs text-muted-foreground">
+          {footer}
+        </p>
+      ) : null}
     </nav>
   );
 }

@@ -1,4 +1,4 @@
-//! The floating action button: a small, draggable, always-on-top "+" that fans
+//! The floating action button: a small, draggable, always-on-top noto button that fans
 //! out the app's main actions. It makes creating a note one click away on any
 //! screen.
 

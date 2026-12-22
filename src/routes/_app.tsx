@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   Outlet,
@@ -7,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { List, Settings, Trash2 } from "lucide-react";
 
+import { appQueries } from "@/features/settings";
 import { appPageSchema, type AppPage } from "@/shared/lib/appPages";
 import { onNavigateRequest } from "@/shared/lib/windowApi";
 import { AppSidebar, type SidebarEntry } from "@/shared/ui/organisms";
@@ -27,6 +29,7 @@ function AppShell() {
   });
   const parsed = appPageSchema.safeParse(segment);
   const current = parsed.success ? parsed.data : null;
+  const { data: version } = useQuery(appQueries.version());
 
   const goTo = (page: AppPage) => void navigate({ to: `/${page}` });
 
@@ -43,7 +46,12 @@ function AppShell() {
     <AppShellLayout
       pageKey={current ?? "none"}
       sidebar={
-        <AppSidebar entries={ENTRIES} current={current} onSelect={goTo} />
+        <AppSidebar
+          entries={ENTRIES}
+          current={current}
+          onSelect={goTo}
+          footer={version ? `Version ${version}` : undefined}
+        />
       }
     >
       <Outlet />

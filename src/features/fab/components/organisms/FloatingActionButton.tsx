@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { X } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { useTheme } from "@/features/settings";
 import { NOTE_TEXT } from "@/shared/lib/noteColorClasses";
 import { cn } from "@/shared/lib/utils";
-import { Button } from "@/shared/ui/atoms";
+import { Button, Logo } from "@/shared/ui/atoms";
 import { RadialMenu, type RadialMenuItem } from "@/shared/ui/molecules";
 
 import { useFab } from "../../hooks/useFab";
@@ -17,7 +17,7 @@ import { fabQueries } from "../../queries/fabQueries";
 import { quickActionSchema } from "../../schemas/fabSchema";
 
 /**
- * The floating "+" button. Click it to fan out the actions the user chose. It
+ * The floating noto button. Click it to fan out the actions the user chose. It
  * sits in the corner picked in Settings, and its window is tiny while closed
  * so it never covers the apps underneath.
  */
@@ -104,12 +104,7 @@ export function FloatingActionButton() {
             failed && "ring-2 ring-destructive",
           )}
         >
-          <Plus
-            className={cn(
-              "size-6 transition-transform duration-200",
-              open && "rotate-45",
-            )}
-          />
+          {open ? <X className="size-6" /> : <Logo className="size-6" />}
         </Button>
       </div>
     </div>
