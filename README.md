@@ -61,6 +61,14 @@ Installers for macOS, Windows, and Linux are attached to each [GitHub release](h
 
 Not sure which Mac you have? Apple menu → **About This Mac**. "Chip: Apple M…" means Apple Silicon; "Processor: Intel…" means Intel.
 
+### Install with Homebrew (macOS)
+
+```sh
+brew install --cask batuhanbaybas/tap/noto-notes
+```
+
+The cask is called `noto-notes` because `noto` in Homebrew is a different app. The first launch still needs the step below. The tap lives in [homebrew-tap](https://github.com/batuhanbaybas/homebrew-tap).
+
 ### Opening noto on macOS (not notarized)
 
 noto is not signed with an Apple Developer ID and is not notarized, because that requires a paid Apple developer account. macOS therefore treats it as an app from an unidentified developer and blocks the first launch. This is expected, not a sign that the file is broken or unsafe. You only need to do the steps below **once**.
@@ -97,6 +105,8 @@ git push origin v0.1.1
 ```
 
 The workflow builds all platforms and attaches the installers to a release for that tag.
+
+After the release is published, set the new `version` and both `sha256` values in `Casks/noto-notes.rb` in [homebrew-tap](https://github.com/batuhanbaybas/homebrew-tap).
 
 ## Getting started
 
