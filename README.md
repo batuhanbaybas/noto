@@ -106,7 +106,7 @@ git push origin v0.1.1
 
 The workflow builds all platforms and attaches the installers to a release for that tag.
 
-After the release is published, set the new `version` and both `sha256` values in `Casks/noto-notes.rb` in [homebrew-tap](https://github.com/batuhanbaybas/homebrew-tap).
+The workflow then points the Homebrew cask in [homebrew-tap](https://github.com/batuhanbaybas/homebrew-tap) at the new release (`scripts/update-cask.sh`). This needs the `HOMEBREW_TAP_TOKEN` repository secret: a fine-grained personal access token limited to `homebrew-tap` with **Contents: Read and write**.
 
 ## Getting started
 
